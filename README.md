@@ -47,11 +47,14 @@ If you forget the admin password: `npm run reset-admin -- you@example.com NewPas
 
 1. In hPanel, set the VPS OS to **Ubuntu 24.04** (plain OS, no panel). Note the server IP.
 2. At your domain registrar, add **A records** for `@` and `www` pointing to the VPS IP.
-3. Upload the project from your PC. Leave out `node_modules/`, and leave out `data/` and `.env` if you ran it locally, because they hold your local database and passwords:
+3. Get the code onto the VPS. The code is in the private GitHub repo `santoshkr23/ipo-portal`, so clone it:
    ```bash
-   scp -r ipo-portal root@YOUR_VPS_IP:/var/www/
+   ssh root@YOUR_VPS_IP
+   git clone https://github.com/santoshkr23/ipo-portal.git /var/www/ipo-portal
    ```
-   (or `git clone` your repo into `/var/www/ipo-portal`)
+   Git asks for a username and password. Use your GitHub username, and for the password a
+   [personal access token](https://github.com/settings/tokens) with read access to the repo (GitHub passwords don't work here).
+   Alternatively, upload the folder with `scp -r ipo-portal root@YOUR_VPS_IP:/var/www/`, leaving out `node_modules/`, `data/` and `.env`.
 4. SSH in and run the one-time setup:
    ```bash
    ssh root@YOUR_VPS_IP
@@ -61,7 +64,7 @@ If you forget the admin password: `npm run reset-admin -- you@example.com NewPas
    This installs Node 24, PM2, Nginx, the UFW firewall, a free Let's Encrypt SSL certificate and daily backups. It also prints your admin login.
 5. Open `https://yourdomain.com/admin`, sign in and change your password (Profile). Go to **API & data → Run IPO sync now**.
 
-To update later, upload the new files (don't overwrite `data/` or `.env`) and run `bash deploy/update.sh`.
+To update later, push your changes to GitHub from your PC, then on the VPS run `bash /var/www/ipo-portal/deploy/update.sh`. It pulls the latest code, installs packages and restarts the app. Your `data/` and `.env` stay untouched because git ignores them.
 
 Useful commands: `pm2 logs ipo-portal`, `pm2 restart ipo-portal`, `pm2 status`.
 
