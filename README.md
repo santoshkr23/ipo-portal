@@ -50,6 +50,7 @@ If you forget the admin password: `npm run reset-admin -- you@example.com NewPas
 3. Get the code onto the VPS. The code is in the private GitHub repo `santoshkr23/ipo-portal`, so clone it:
    ```bash
    ssh root@YOUR_VPS_IP
+   apt-get update && apt-get install -y git
    git clone https://github.com/santoshkr23/ipo-portal.git /var/www/ipo-portal
    ```
    Git asks for a username and password. Use your GitHub username, and for the password a
