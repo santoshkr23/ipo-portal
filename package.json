@@ -1,0 +1,21 @@
+{
+  "name": "ipo-portal",
+  "version": "1.0.0",
+  "description": "IPO listings, GMP, live NSE/BSE stocks, blog and pages with a Studio-style admin panel",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "reset-admin": "node --disable-warning=ExperimentalWarning scripts/reset-admin.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.5",
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}

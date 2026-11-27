@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<h1 class="page-h">Settings</h1>
+<div class="tabs">
+  <% [['general','General'],['appearance','Appearance'],['menu','Menu & footer'],['seo','SEO & code']].forEach(([k,l]) => { %><a class="<%= tab === k ? 'on' : '' %>" href="?tab=<%= k %>"><%= l %></a><% }) %>
+</div>
+<form method="post" action="/admin/settings" class="card settings-card">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="tab" value="<%= tab %>">
+  <% if (tab === 'general') { %>
+    <label class="field"><span>Site name</span><input name="site_name" value="<%= s.site_name %>" required></label>
+    <label class="field"><span>Tagline</span><input name="tagline" value="<%= s.tagline %>"></label>
+    <label class="field"><span>Contact email</span><input type="email" name="contact_email" value="<%= s.contact_email %>"></label>
+    <label class="field"><span>Disclaimer (shown on GMP and IPO pages)</span><textarea name="disclaimer_text" rows="3"><%= s.disclaimer_text %></textarea></label>
+    <input type="hidden" name="home_show_blog_present" value="1">
+    <label class="switch"><input type="checkbox" name="home_show_blog" value="1" <%= s.home_show_blog === '1' ? 'checked' : '' %>><span>Show latest blog posts on the home page</span></label>
+  <% } else if (tab === 'appearance') { %>
+    <label class="field"><span>Brand colour</span><input type="color" name="primary_color" value="<%= s.primary_color %>"></label>
+    <label class="field"><span>Logo URL (leave empty to use the site name)</span><input name="logo_url" value="<%= s.logo_url %>"></label>
+    <label class="field"><span>Favicon URL</span><input name="favicon_url" value="<%= s.favicon_url %>"></label>
+    <p class="hint">Upload images in <a href="/admin/media">Media</a> and paste the URL here.</p>
+  <% } else if (tab === 'menu') { %>
+    <label class="field"><span>Main menu — one item per line as <code>Label|/link</code></span><textarea name="menu" rows="9" class="mono"><%= s.menu %></textarea></label>
+    <label class="field"><span>Footer text</span><textarea name="footer_text" rows="2"><%= s.footer_text %></textarea></label>
+    <div class="fgrid">
+      <label class="field"><span>Telegram URL</span><input name="social_telegram" value="<%= s.social_telegram %>"></label>
+      <label class="field"><span>X / Twitter URL</span><input name="social_twitter" value="<%= s.social_twitter %>"></label>
+      <label class="field"><span>YouTube URL</span><input name="social_youtube" value="<%= s.social_youtube %>"></label>
+      <label class="field"><span>Instagram URL</span><input name="social_instagram" value="<%= s.social_instagram %>"></label>
+    </div>
+  <% } else { %>
+    <label class="field"><span>Default meta description</span><textarea name="meta_description" rows="3"><%= s.meta_description %></textarea></label>
+    <label class="field"><span>Code inside &lt;head&gt; (Google Analytics, Search Console, AdSense auto-ads…)</span><textarea name="head_code" rows="6" class="mono"><%= s.head_code %></textarea></label>
+    <label class="field"><span>Ad block (shown between IPO tables and below posts)</span><textarea name="ad_code" rows="5" class="mono"><%= s.ad_code %></textarea></label>
+    <p class="hint">Sitemap: <code>/sitemap.xml</code> · Robots: <code>/robots.txt</code></p>
+  <% } %>
+  <div class="card-actions"><button class="btn-primary">Save</button></div>
+</form>
+<%- include('partials/foot') %>

@@ -1,0 +1,91 @@
+<%
+const I = {
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  ipo: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 2 4-5"/>',
+  stocks: '<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/>',
+  posts: '<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  pages: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>',
+  media: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+  api: '<path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  users: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><circle cx="17" cy="9" r="3"/><path d="M22 20v-.5a4.5 4.5 0 0 0-6-4.2"/>',
+  site: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  brokers: '<path d="M12 2l3 6.5 7 .8-5.2 4.7 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const nav = [
+  ['/admin', 'Dashboard', 'dashboard'],
+  ['/admin/ipos', 'IPO listings', 'ipo'],
+  ['/admin/stocks', 'Live stocks', 'stocks'],
+  ['/admin/brokers', 'Brokers & promos', 'brokers'],
+  ['/admin/posts', 'Blog posts', 'posts'],
+  ['/admin/pages', 'Pages', 'pages'],
+  ['/admin/media', 'Media', 'media'],
+  ['/admin/api', 'API & data', 'api'],
+];
+const navAdmin = [['/admin/settings', 'Settings', 'settings'], ['/admin/users', 'Users', 'users']];
+const isOn = (h) => h === '/admin' ? path === '/' : ('/admin' + path).startsWith(h);
+%><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="csrf" content="<%= csrf %>">
+<title><%= title %> — <%= s.site_name %> Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css?v=2">
+<% if (typeof editor !== 'undefined' && editor) { %><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css"><% } %>
+</head>
+<body>
+<header class="topbar">
+  <button class="hamb" aria-label="Toggle menu" onclick="document.body.classList.toggle('side-collapsed')">
+    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <a class="logo" href="/admin"><span class="logo-mark">▲</span><span class="logo-text">Studio</span></a>
+  <form class="tsearch" action="/admin/search">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input name="q" placeholder="Search across your site" value="<%= typeof q === 'string' ? q : '' %>" aria-label="Search">
+  </form>
+  <div class="tactions">
+    <a class="icon-btn" href="/" target="_blank" title="View site"><%- icon('site') %></a>
+    <div class="create">
+      <button class="btn-outline" onclick="this.parentNode.classList.toggle('open')">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3M9.5 9v6M6.5 12h6"/></svg>
+        Create
+      </button>
+      <div class="menu">
+        <a href="/admin/ipos/new"><%- icon('ipo') %> New IPO</a>
+        <a href="/admin/posts/new"><%- icon('posts') %> New blog post</a>
+        <a href="/admin/pages/new"><%- icon('pages') %> New page</a>
+        <a href="/admin/media"><%- icon('media') %> Upload media</a>
+      </div>
+    </div>
+    <div class="create avatar-wrap">
+      <button class="avatar" onclick="this.parentNode.classList.toggle('open')" aria-label="Account"><%= (user.name || 'A')[0].toUpperCase() %></button>
+      <div class="menu right">
+        <div class="menu-head"><b><%= user.name %></b><span><%= user.email %></span></div>
+        <a href="/admin/profile"><%- icon('users') %> Your profile</a>
+        <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button><%- icon('logout') %> Sign out</button></form>
+      </div>
+    </div>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="chan">
+    <% if (s.logo_url) { %><img class="chan-avatar img" src="<%= s.logo_url %>" alt=""><% } else { %><div class="chan-avatar"><%= (s.site_name || 'S')[0].toLowerCase() %></div><% } %>
+    <div class="chan-label">Your site</div>
+    <div class="chan-name"><%= s.site_name %></div>
+  </div>
+  <nav>
+    <% nav.forEach(([h, l, ic]) => { %><a href="<%= h %>" class="<%= isOn(h) ? 'on' : '' %>"><%- icon(ic) %><span><%= l %></span><% if (h === '/admin/ipos' && counts && counts.open) { %><em class="badge"><%= counts.open %></em><% } %></a><% }) %>
+    <% if (user.role === 'admin') { %><div class="sep"></div><% navAdmin.forEach(([h, l, ic]) => { %><a href="<%= h %>" class="<%= isOn(h) ? 'on' : '' %>"><%- icon(ic) %><span><%= l %></span></a><% }) } %>
+  </nav>
+  <div class="side-foot">
+    <a href="/" target="_blank"><%- icon('site') %><span>View site</span></a>
+  </div>
+</aside>
+<main class="studio">
+<% if (flash) { %><div class="toast <%= flash.type %>" role="status"><%= flash.msg %></div><% } %>

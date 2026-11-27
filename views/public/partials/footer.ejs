@@ -1,0 +1,36 @@
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand-name foot-brand"><%= s.site_name %></div>
+      <p><%= s.tagline %></p>
+      <div class="social">
+        <% if (s.social_telegram) { %><a href="<%= s.social_telegram %>" rel="noopener" target="_blank">Telegram</a><% } %>
+        <% if (s.social_twitter) { %><a href="<%= s.social_twitter %>" rel="noopener" target="_blank">X / Twitter</a><% } %>
+        <% if (s.social_youtube) { %><a href="<%= s.social_youtube %>" rel="noopener" target="_blank">YouTube</a><% } %>
+        <% if (s.social_instagram) { %><a href="<%= s.social_instagram %>" rel="noopener" target="_blank">Instagram</a><% } %>
+      </div>
+    </div>
+    <div>
+      <h4>IPO</h4>
+      <a href="/ipo?status=open">Open IPOs</a><a href="/ipo?status=upcoming">Upcoming IPOs</a><a href="/ipo?type=sme">SME IPOs</a>
+      <a href="/ipo-gmp">IPO GMP</a><a href="/ipo-subscription">Subscription status</a><a href="/ipo-allotment-status">Allotment status</a>
+    </div>
+    <div>
+      <h4>Market</h4>
+      <a href="/stocks">Live stocks</a><a href="/ipo?status=listed">Listing gains</a><a href="/ipo-calendar">IPO calendar</a><a href="/blog">Blog</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <% (footerPages || []).forEach(p => { %><a href="/<%= p.slug %>"><%= p.title %></a><% }) %>
+    </div>
+  </div>
+  <div class="wrap foot-note">
+    <p><%= s.footer_text %></p>
+    <p>© <%= new Date().getFullYear() %> <%= s.site_name %>. Market data from NSE/BSE public sources may be delayed.</p>
+  </div>
+</footer>
+<script src="/js/site.js?v=1" defer></script>
+<script src="/js/board.js?v=1" defer></script>
+</body>
+</html>

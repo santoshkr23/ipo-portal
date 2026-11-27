@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<div class="page-head-row">
+  <h1 class="page-h">Blog posts</h1>
+  <a class="btn-primary" href="/admin/posts/new">+ New post</a>
+</div>
+<div class="tabs">
+  <% [['all','All'],['published','Published'],['draft','Drafts']].forEach(([k,l]) => { %><a class="<%= tab === k ? 'on' : '' %>" href="?tab=<%= k %>"><%= l %></a><% }) %>
+</div>
+<form class="filterbar" method="get">
+  <input type="hidden" name="tab" value="<%= tab %>">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+  <input name="q" value="<%= q %>" placeholder="Filter">
+</form>
+<div class="table-card">
+<table class="st">
+  <thead><tr><th>Post</th><th>Visibility</th><th>Date</th><th class="r">Views</th><th>Author</th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %>
+    <tr><td colspan="5"><div class="empty-state">
+      <svg viewBox="0 0 120 100" width="150"><rect x="20" y="12" width="80" height="78" rx="8" fill="#e8f0fe"/><path d="M36 36h48M36 50h48M36 64h30" stroke="#1a73e8" stroke-width="5" stroke-linecap="round"/></svg>
+      <p>No content available</p><a class="btn-dark" href="/admin/posts/new">Write a post</a></div></td></tr>
+  <% } %>
+  <% list.forEach(p => { %>
+    <tr>
+      <td class="item">
+        <div class="thumb wide"><% if (p.cover_url) { %><img src="<%= p.cover_url %>" alt=""><% } else { %>✎<% } %></div>
+        <div class="item-text">
+          <a class="item-title" href="/admin/posts/<%= p.id %>/edit"><%= p.title %></a>
+          <div class="item-sub"><%= (p.excerpt || '').slice(0, 90) %></div>
+          <div class="row-actions"><a href="/admin/posts/<%= p.id %>/edit">Edit</a><% if (p.status === 'published') { %><a href="/blog/<%= p.slug %>" target="_blank">View</a><% } %></div>
+        </div>
+      </td>
+      <td><span class="vis <%= p.status === 'published' ? 'pub' : 'draft' %>"><%= p.status === 'published' ? '● Public' : '○ Draft' %></span></td>
+      <td class="small"><%= p.published_at ? fmtDate(p.published_at.slice(0,10)) : '—' %><br><span class="muted"><%= p.status === 'published' ? 'Published' : 'Edited ' + fmtDate((p.updated_at || '').slice(0,10)) %></span></td>
+      <td class="r"><%= fmtNum(p.views, 0) %></td>
+      <td class="small"><%= p.author || '—' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('partials/foot') %>

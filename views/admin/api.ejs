@@ -1,0 +1,104 @@
+<%- include('partials/head') %>
+<div class="page-head-row">
+  <h1 class="page-h">API & data sources</h1>
+  <button class="btn-primary" data-sync>⟳ Run IPO sync now</button>
+</div>
+
+<div class="edit-grid">
+<div class="edit-main">
+  <form class="card" method="post" action="/admin/api/settings">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h3>Built-in sources</h3>
+    <% if (nseStatus.paused) { %><p class="hint warn">NSE is paused until <%= new Date(nseStatus.until).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' }) %> after: <b><%= nseStatus.lastError %></b>. Prices use Yahoo meanwhile. Clicking a Test button or “Run IPO sync now” retries immediately.</p><% } %>
+    <div class="src-row">
+      <label class="switch"><input type="checkbox" name="nse_enabled" value="1" <%= s.nse_enabled === '1' ? 'checked' : '' %>><span><b>NSE India</b> — IPO current/upcoming/past issues, quotes, indices</span></label>
+      <div class="test-btns"><button type="button" class="btn-text" data-test="nse-ipo">Test IPOs</button><button type="button" class="btn-text" data-test="nse-quote">Test quote</button><button type="button" class="btn-text" data-test="nse-indices">Test indices</button></div>
+    </div>
+    <div class="src-row">
+      <label class="switch"><input type="checkbox" name="bse_enabled" value="1" <%= s.bse_enabled === '1' ? 'checked' : '' %>><span><b>BSE India</b> — SENSEX + custom BSE sources below</span></label>
+    </div>
+    <div class="src-row">
+      <label class="switch"><input type="checkbox" name="yahoo_enabled" value="1" <%= s.yahoo_enabled === '1' ? 'checked' : '' %>><span><b>Yahoo Finance</b> — fallback quotes and price charts</span></label>
+      <div class="test-btns"><button type="button" class="btn-text" data-test="yahoo">Test quote</button></div>
+    </div>
+    <div class="fgrid">
+      <label class="field"><span>NSE base URL</span><input name="nse_base" value="<%= s.nse_base %>"></label>
+      <label class="field"><span>BSE SENSEX endpoint</span><input name="bse_sensex_url" value="<%= s.bse_sensex_url %>"></label>
+      <label class="field"><span>IPO sync every (minutes)</span><input type="number" min="5" name="ipo_sync_minutes" value="<%= s.ipo_sync_minutes %>"></label>
+      <label class="field"><span>Live price refresh (seconds)</span><input type="number" min="10" name="quote_refresh_seconds" value="<%= s.quote_refresh_seconds %>"></label>
+      <label class="field"><span>Import past IPOs from last (days)</span><input type="number" min="0" name="past_ipo_days" value="<%= s.past_ipo_days %>"></label>
+    </div>
+    <label class="switch"><input type="checkbox" name="auto_publish_synced" value="1" <%= s.auto_publish_synced === '1' ? 'checked' : '' %>><span>Publish newly synced IPOs automatically</span></label>
+    <h3 class="mt">Public REST API</h3>
+    <label class="switch"><input type="checkbox" name="public_api_enabled" value="1" <%= s.public_api_enabled === '1' ? 'checked' : '' %>><span>Enable <code>/api/v1</code> (for your mobile app, Telegram bot, partners…)</span></label>
+    <div class="card-actions"><button class="btn-primary">Save settings</button></div>
+  </form>
+
+  <section class="card">
+    <h3>Custom JSON sources (BSE, paid data vendors, your own feed)</h3>
+    <p class="hint">Any URL that returns a JSON list of IPOs. Fields like company name, symbol, start/end/listing dates, price band and lot size are detected automatically — or set an explicit mapping, e.g. <code>{"name":"Scrip_Name","open_date":"Start_Dt","close_date":"End_Dt","price":"Price_Band"}</code>.</p>
+    <table class="mini">
+      <% sources.forEach(src => { %>
+      <tr>
+        <td><b><%= src.name %></b><br><span class="small muted break"><%= src.url %></span></td>
+        <td><span class="chip <%= src.enabled ? 'ok' : '' %>"><%= src.enabled ? 'enabled' : 'off' %></span></td>
+        <td class="small"><%= src.last_status || 'never run' %></td>
+        <td class="nowrap"><button type="button" class="btn-text" data-test="source" data-id="<%= src.id %>">Test</button><a class="btn-text" href="?edit=<%= src.id %>#srcForm">Edit</a>
+          <form method="post" action="/admin/api/sources/<%= src.id %>/delete" style="display:inline" onsubmit="return confirm('Delete this source?')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-text danger">Delete</button></form></td>
+      </tr>
+      <% }) %>
+      <% if (!sources.length) { %><tr><td class="muted">No custom sources yet.</td></tr><% } %>
+    </table>
+    <% const e = edit || {}; %>
+    <form method="post" action="/admin/api/sources/save" id="srcForm" class="sub-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= e.id || '' %>">
+      <h4><%= e.id ? 'Edit source' : 'Add a source' %></h4>
+      <div class="fgrid">
+        <label class="field"><span>Name</span><input name="name" value="<%= e.name || '' %>" placeholder="BSE public issues" required></label>
+        <label class="field"><span>Exchange label</span><input name="exchange" value="<%= e.exchange || 'BSE' %>"></label>
+        <label class="field span2"><span>JSON URL</span><input name="url" type="url" value="<%= e.url || '' %>" required placeholder="https://…"></label>
+        <label class="field"><span>Headers (JSON)</span><textarea name="headers" rows="3" placeholder='{"Referer":"https://www.bseindia.com/"}'><%= e.headers || '' %></textarea></label>
+        <label class="field"><span>Field mapping (JSON, optional)</span><textarea name="mapping" rows="3"><%= e.mapping || '' %></textarea></label>
+        <label class="field"><span>Default category</span><select name="default_category"><option value="mainboard">Mainboard</option><option value="sme" <%= e.default_category === 'sme' ? 'selected' : '' %>>SME</option></select></label>
+        <label class="switch"><input type="checkbox" name="enabled" value="1" <%= e.id ? (e.enabled ? 'checked' : '') : 'checked' %>><span>Enabled</span></label>
+      </div>
+      <div class="card-actions"><button class="btn-outline">Save source</button><% if (e.id) { %><a class="btn-text" href="/admin/api">Cancel</a><% } %></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>Sync log <form method="post" action="/admin/api/logs/clear" style="display:inline;float:right"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-text">Clear</button></form></h3>
+    <table class="mini">
+      <% logs.forEach(l => { %><tr><td class="nowrap muted small"><%= new Date(l.created_at + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short' }) %></td><td><b><%= l.source %></b></td><td><span class="chip <%= l.status %>"><%= l.status %></span></td><td class="small"><%= l.message %></td></tr><% }) %>
+      <% if (!logs.length) { %><tr><td class="muted">Nothing logged yet.</td></tr><% } %>
+    </table>
+  </section>
+</div>
+
+<aside class="edit-side">
+  <section class="card">
+    <h3>Test output</h3>
+    <label class="field"><span>Symbol for quote tests</span><input id="testSymbol" value="RELIANCE"></label>
+    <pre id="testOut" class="out">Click a “Test” button to try a source.</pre>
+  </section>
+  <section class="card">
+    <h3>Public API key</h3>
+    <% if (s.public_api_key) { %><code class="key"><%= s.public_api_key %></code><p class="hint">Send as header <code>x-api-key</code> or <code>?api_key=</code>.</p><% } else { %><p class="hint">No key set — the API is open to everyone.</p><% } %>
+    <form method="post" action="/admin/api/key" class="card-actions"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-outline sm">Generate new key</button><% if (s.public_api_key) { %><button class="btn-text" name="clear" value="1">Remove key</button><% } %></form>
+  </section>
+  <section class="card">
+    <h3>Endpoints</h3>
+    <ul class="endpoints">
+      <li><code>GET <%= host %>/api/v1/ipos?status=open&category=sme</code></li>
+      <li><code>GET <%= host %>/api/v1/ipos/:slug</code></li>
+      <li><code>GET <%= host %>/api/v1/quotes</code></li>
+      <li><code>GET <%= host %>/api/v1/posts</code></li>
+    </ul>
+  </section>
+  <section class="card note">
+    <h3>About NSE/BSE data</h3>
+    <p class="hint">NSE and BSE don't offer a free official API. These sources read the same JSON their websites use; they can change without notice and sometimes block data-center IPs. If syncing fails on your VPS, the Yahoo fallback keeps prices working, and you can add a licensed data vendor as a custom source above. You can always edit any IPO by hand and lock it.</p>
+  </section>
+</aside>
+</div>
+<%- include('partials/foot') %>

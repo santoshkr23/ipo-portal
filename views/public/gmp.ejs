@@ -1,0 +1,66 @@
+<%- include('partials/header') %>
+<% const fires = (n) => '🔥'.repeat(Math.max(1, Math.round(n || 1)));
+   const cr = (v) => '₹' + fmtNum(Math.round(v), 0) + ' Cr';
+   const short = (d) => d ? fmtDate(d, false).replace(' ', '-') : ''; %>
+<div class="crumbs"><a href="/">Home</a> › <b>Live IPO GMP</b></div>
+<h1 class="page-title big">Live IPO GMP</h1>
+
+<div class="gmp-stats">
+  <div><b><%= stats.total.n %></b> <small>(<%= cr(stats.total.cr) %>)</small><span>Total IPOs</span></div>
+  <div class="c-u"><b><%= stats.upcoming.n %></b> <small>(<%= cr(stats.upcoming.cr) %>)</small><span>Upcoming <i class="lt u">U</i></span></div>
+  <div class="c-o"><b><%= stats.open.n %></b> <small>(<%= cr(stats.open.cr) %>)</small><span>Open <i class="lt o">O</i></span></div>
+  <div class="c-ct"><b><%= stats.closingToday.n %></b> <small>(<%= cr(stats.closingToday.cr) %>)</small><span>Closing today <i class="lt ct">CT</i></span></div>
+  <div class="c-c"><b><%= stats.closed.n %></b> <small>(<%= cr(stats.closed.cr) %>)</small><span>Closed <i class="lt c">C</i></span></div>
+</div>
+
+<section class="box gmp-report" id="gmpReport">
+  <div class="gmp-filters">
+    <label class="chk"><input type="checkbox" data-f="active"> Only active GMP</label>
+    <label class="chk"><input type="checkbox" data-f="mainboard"> Mainboard</label>
+    <label class="chk"><input type="checkbox" data-f="sme"> SME</label>
+    <label class="chk"><input type="checkbox" data-f="open"> Open <i class="lt o">O</i></label>
+    <label class="chk"><input type="checkbox" data-f="closed"> Close <i class="lt c">C</i></label>
+    <label class="chk"><input type="checkbox" data-f="ct"> Closing today <i class="lt ct">CT</i></label>
+    <label class="chk"><input type="checkbox" data-f="upcoming"> Upcoming <i class="lt u">U</i></label>
+    <label class="chk"><input type="checkbox" data-f="listed"> Listed <i class="lt l">L</i></label>
+    <button class="btn-clear" type="button" data-clear>Clear</button>
+  </div>
+  <div class="gmp-tools">
+    <label class="name-search">⌕ <input type="search" placeholder="Name" data-q></label>
+    <button class="btn ghost sm" type="button" onclick="location.reload()">⟳ Refresh</button>
+  </div>
+  <div class="box-head"><h2>Current IPO GMP</h2><span class="muted"><span data-count><%= list.length %></span> records</span></div>
+  <div class="table-wrap">
+  <table class="data gmp-table" data-sortable>
+    <thead><tr>
+      <th data-sort="name">Name ⇅</th><th data-sort="gmp" class="r">GMP ⇅</th><th data-sort="rating">🔥 Rating ⇅</th><th class="r">Sub</th>
+      <th data-sort="price" class="r">Price (₹) ⇅</th><th data-sort="size" class="r">IPO size ⇅</th><th class="r">Lot</th>
+      <th data-sort="open">Open ⇅</th><th>Close</th><th data-sort="boa">BoA dt ⇅</th><th>Listing</th><th data-sort="upd">Updated-on ⇅</th>
+    </tr></thead>
+    <tbody>
+    <% if (!list.length) { %><tr><td colspan="12" class="empty">No IPOs to show.</td></tr><% } %>
+    <% list.forEach(i => { const lt = i.closing_today ? 'ct' : { upcoming: 'u', open: 'o', closed: 'c', listed: 'l' }[i.status]; %>
+      <tr class="row-<%= lt %>" data-name="<%= i.name.toLowerCase() %>" data-cat="<%= i.category %>" data-status="<%= i.status %>" data-ct="<%= i.closing_today ? 1 : 0 %>"
+          data-gmp="<%= i.gmp ?? '' %>" data-rating="<%= i.rating || 0 %>" data-price="<%= i.price_max || 0 %>" data-size="<%= i.size_cr || 0 %>"
+          data-open="<%= i.open_date || '' %>" data-boa="<%= i.allotment_date || '' %>" data-upd="<%= i.gmp_updated || '' %>">
+        <td class="co"><a href="/ipo/<%= i.slug %>"><%= i.name %></a> <i class="lt ipo"><%= i.category === 'sme' ? 'SME' : 'IPO' %></i><i class="lt <%= lt %>"><%= lt.toUpperCase() %></i></td>
+        <td class="r nowrap">
+          <b class="<%= i.gmp > 0 ? 'up' : i.gmp < 0 ? 'down' : '' %>"><%= i.gmp != null ? '₹' + fmtNum(i.gmp) : '₹--' %></b> (<%= i.est_gain != null ? fmtNum(i.est_gain) : '-' %>%)
+          <div class="lohi"><%= i.gmp_lo ?? 0 %>↓ / <%= i.gmp_hi ?? 0 %>↑</div>
+        </td>
+        <td class="fires"><%= fires(i.rating) %></td>
+        <td class="r"><%= i.sub_total != null ? fmtNum(i.sub_total) + 'x' : '-' %></td>
+        <td class="r"><%= i.price_max ? fmtNum(i.price_max) : '' %></td>
+        <td class="r nowrap"><%= i.issue_size || '' %></td>
+        <td class="r"><%= i.lot_size || '' %></td>
+        <td class="nowrap"><%= short(i.open_date) %></td><td class="nowrap"><%= short(i.close_date) %></td>
+        <td class="nowrap"><%= short(i.allotment_date) %></td><td class="nowrap"><%= short(i.listing_date) %></td>
+        <td class="nowrap upd"><%= i.gmp_updated ? new Date(i.gmp_updated).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="muted small"><%= s.disclaimer_text %></p>
+<%- include('partials/footer') %>

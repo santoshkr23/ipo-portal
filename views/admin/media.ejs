@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<div class="page-head-row"><h1 class="page-h">Media library</h1></div>
+<form class="dropzone" method="post" action="/admin/media/upload?x=1" enctype="multipart/form-data" id="dropForm">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#909090" stroke-width="1.5"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+  <p>Drag and drop images or PDFs to upload</p>
+  <label class="btn-dark">Select files<input type="file" name="files" multiple accept="image/*,application/pdf" hidden onchange="this.form.submit()"></label>
+  <p class="hint">PNG, JPG, WEBP, GIF, SVG or PDF · max 8 MB each</p>
+</form>
+<div class="media-grid">
+  <% list.forEach(m => { %>
+  <div class="media-item">
+    <% if ((m.mime || '').startsWith('image/')) { %><img src="<%= m.url %>" alt="" loading="lazy"><% } else { %><div class="file-ic">PDF</div><% } %>
+    <div class="media-meta">
+      <span title="<%= m.filename %>"><%= m.filename %></span>
+      <div class="media-actions">
+        <button type="button" class="btn-text" data-copy="<%= m.url %>">Copy URL</button>
+        <form method="post" action="/admin/media/<%= m.id %>/delete" onsubmit="return confirm('Delete this file?')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-text danger">Delete</button></form>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+</div>
+<% if (!list.length) { %><div class="empty-state"><p>No media uploaded yet</p></div><% } %>
+<%- include('partials/foot') %>

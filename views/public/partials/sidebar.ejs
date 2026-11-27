@@ -1,0 +1,27 @@
+<aside class="side">
+  <div class="box">
+    <div class="box-head"><h2>Market now</h2><a href="/stocks">Live →</a></div>
+    <table class="data compact" id="sideIndices">
+      <tbody>
+      <% (indices || []).forEach(q => { %>
+        <tr data-sym="<%= q.symbol %>"><td><a href="/stocks/<%= encodeURIComponent(q.symbol) %>"><%= q.symbol %></a></td>
+        <td class="r price"><%= fmtNum(q.price) %></td>
+        <td class="r chg <%= q.change >= 0 ? 'up' : 'down' %>"><%= (q.pchange >= 0 ? '+' : '') + fmtNum(q.pchange) %>%</td></tr>
+      <% }) %>
+      <% if (!(indices || []).length) { %><tr><td class="empty">Prices load during market hours.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+  <div class="box">
+    <div class="box-head"><h2>IPO tools</h2></div>
+    <div class="link-list">
+      <a href="/ipo-gmp">IPO GMP today</a>
+      <a href="/ipo-subscription">Live subscription status</a>
+      <a href="/ipo-allotment-status">Check allotment status</a>
+      <a href="/ipo-calendar">IPO calendar</a>
+      <a href="/ipo?status=listed">IPO listing gains</a>
+      <a href="/ipo?type=sme">SME IPOs</a>
+    </div>
+  </div>
+  <div class="box note"><strong>Disclaimer:</strong> <%= s.disclaimer_text %></div>
+</aside>

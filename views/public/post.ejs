@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<div class="layout">
+<article class="content">
+  <div class="crumbs"><a href="/">Home</a> › <a href="/blog">Blog</a></div>
+  <h1 class="page-title"><%= post.title %></h1>
+  <div class="muted post-meta"><%= post.author ? 'By ' + post.author + ' · ' : '' %><%= fmtDate((post.published_at || '').slice(0,10)) %></div>
+  <% if (post.cover_url) { %><img class="cover" src="<%= post.cover_url %>" alt=""><% } %>
+  <div class="box prose"><%- post.content %></div>
+  <% if (post.tags) { %><div class="tags"><% post.tags.split(',').map(t => t.trim()).filter(Boolean).forEach(t => { %><a class="tag" href="/blog?tag=<%= encodeURIComponent(t) %>"><%= t %></a><% }) %></div><% } %>
+  <% if (s.ad_code) { %><div class="ad"><%- s.ad_code %></div><% } %>
+</article>
+<aside class="side">
+  <div class="box"><div class="box-head"><h2>Recent posts</h2></div>
+    <div class="link-list"><% recent.forEach(r => { %><a href="/blog/<%= r.slug %>"><%= r.title %></a><% }) %></div>
+  </div>
+</aside>
+</div>
+<%- include('partials/footer') %>

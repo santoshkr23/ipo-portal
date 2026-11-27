@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<h1 class="page-h">Results for “<%= q %>”</h1>
+<% [['IPOs', ipos, i => `/admin/ipos/${i.id}/edit`, i => i.name], ['Blog posts', posts, p => `/admin/posts/${p.id}/edit`, p => p.title], ['Pages', pages, p => `/admin/pages/${p.id}/edit`, p => p.title]].forEach(([label, rows, href, name]) => { %>
+<section class="card">
+  <h3><%= label %> (<%= rows.length %>)</h3>
+  <table class="mini"><% rows.forEach(x => { %><tr><td><a href="<%= href(x) %>"><%= name(x) %></a></td><td><span class="chip <%= x.status %>"><%= x.status %></span></td></tr><% }) %></table>
+  <% if (!rows.length) { %><p class="muted">No matches.</p><% } %>
+</section>
+<% }) %>
+<%- include('partials/foot') %>

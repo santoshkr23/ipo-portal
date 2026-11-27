@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title %></title>
+<meta name="description" content="<%= typeof metaDescription !== 'undefined' && metaDescription ? metaDescription : s.meta_description %>">
+<meta property="og:title" content="<%= title %>">
+<meta property="og:site_name" content="<%= s.site_name %>">
+<% if (s.favicon_url) { %><link rel="icon" href="<%= s.favicon_url %>"><% } %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v=2">
+<link rel="stylesheet" href="/css/board.css?v=2">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>:root{--brand:<%= s.primary_color || '#1d4ed8' %>}</style>
+<%- s.head_code %>
+</head>
+<body>
+<div class="ticker" id="ticker" aria-label="Market indices">
+  <div class="wrap ticker-row">
+    <span class="mkt-status" id="mktStatus">Markets</span>
+    <div class="ticker-items" id="tickerItems"><span class="muted">Loading market data…</span></div>
+  </div>
+</div>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="/">
+      <% if (s.logo_url) { %><img src="<%= s.logo_url %>" alt="<%= s.site_name %>" height="34"><% } else { %>
+      <span class="brand-mark">▲</span><span class="brand-name"><%= s.site_name %></span><% } %>
+    </a>
+    <form class="search" action="/search" role="search">
+      <input name="q" placeholder="Search IPO, company…" aria-label="Search" value="<%= typeof q === 'string' ? q : '' %>">
+      <button aria-label="Search">⌕</button>
+    </form>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Dark mode">◐</button>
+    <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  </div>
+  <nav class="site-nav">
+    <div class="wrap nav-row">
+      <% menu.forEach(([label, href]) => { %>
+        <a href="<%= href %>" class="<%= (path === href.split('?')[0] || (href !== '/' && path.startsWith(href.split('?')[0] + '/'))) ? 'active' : '' %>"><%= label %></a>
+      <% }) %>
+    </div>
+  </nav>
+</header>
+<% const strip = (brokers || []).filter(b => b.in_strip); if (strip.length) { %>
+<div class="promo-strip"><div class="wrap promo-row">
+  <% strip.forEach(b => { %>
+  <a class="promo" href="<%= b.url || '#' %>" target="_blank" rel="sponsored noopener">
+    <% if (b.logo_url) { %><img src="<%= b.logo_url %>" alt=""><% } else { %><span class="p-logo"><%= b.name[0] %></span><% } %>
+    <span class="p-text"><b><%= b.name %></b><small><%= b.strip_text || b.plan || '' %></small></span>
+    <% if (b.button_text) { %><span class="p-btn <%= b.button_color %>"><%= b.button_text %></span><% } %>
+  </a>
+  <% }) %>
+</div></div>
+<% } %>
+<main class="wrap main">

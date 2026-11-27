@@ -1,0 +1,56 @@
+<%- include('partials/head') %>
+<h1 class="page-h">Site dashboard</h1>
+<div class="dash-grid">
+  <div class="card">
+    <h3>IPO listings</h3>
+    <div class="metric-row">
+      <a href="/admin/ipos?tab=open"><b><%= by.open || 0 %></b><span>Open</span></a>
+      <a href="/admin/ipos?tab=upcoming"><b><%= by.upcoming || 0 %></b><span>Upcoming</span></a>
+      <a href="/admin/ipos?tab=closed"><b><%= by.closed || 0 %></b><span>Closed</span></a>
+      <a href="/admin/ipos?tab=listed"><b><%= by.listed || 0 %></b><span>Listed</span></a>
+    </div>
+    <% if (noGmp) { %><p class="hint warn"><%= noGmp %> open/upcoming IPO(s) have no GMP yet. <a href="/admin/ipos?tab=open">Add GMP →</a></p><% } %>
+    <div class="card-actions">
+      <button class="btn-outline sm" data-sync>Sync from NSE / BSE now</button>
+      <a class="btn-text" href="/admin/ipos/new">Add IPO manually</a>
+    </div>
+    <p class="hint">Last sync: <%= s.last_ipo_sync ? new Date(s.last_ipo_sync).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'never' %> · every <%= s.ipo_sync_minutes %> min</p>
+  </div>
+
+  <div class="card">
+    <h3>Open right now</h3>
+    <% if (!openIpos.length) { %><p class="muted">No IPOs are open today.</p><% } %>
+    <table class="mini">
+      <% openIpos.forEach(i => { %>
+      <tr><td><a href="/admin/ipos/<%= i.id %>/edit"><%= i.name %></a></td><td class="muted">closes <%= fmtDate(i.close_date, false) %></td>
+      <td class="r"><%= i.gmp != null ? 'GMP ₹' + i.gmp : '' %></td><td class="r"><%= i.sub_total != null ? i.sub_total + 'x' : '' %></td></tr>
+      <% }) %>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Market</h3>
+    <% if (!indices.length) { %><p class="muted">No prices yet. <a href="/admin/stocks">Refresh prices →</a></p><% } %>
+    <table class="mini">
+      <% indices.forEach(q => { %><tr><td><%= q.symbol %></td><td class="r"><%= fmtNum(q.price) %></td><td class="r <%= q.change >= 0 ? 'up' : 'down' %>"><%= fmtNum(q.pchange) %>%</td><td class="muted r"><%= q.source %></td></tr><% }) %>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Blog</h3>
+    <div class="metric-row"><a href="/admin/posts"><b><%= counts.posts %></b><span>Posts</span></a><a href="/admin/posts"><b><%= fmtNum(views, 0) %></b><span>Total views</span></a><a href="/admin/pages"><b><%= counts.pages %></b><span>Pages</span></a></div>
+    <h4 class="sub-h">Top posts</h4>
+    <table class="mini"><% topPosts.forEach(p => { %><tr><td><a href="/admin/posts/<%= p.id %>/edit"><%= p.title %></a></td><td class="r"><%= p.views %> views</td></tr><% }) %></table>
+    <div class="card-actions"><a class="btn-outline sm" href="/admin/posts/new">Write a post</a></div>
+  </div>
+
+  <div class="card wide">
+    <h3>Recent data sync activity</h3>
+    <table class="mini">
+      <% logs.forEach(l => { %><tr><td class="nowrap muted"><%= new Date(l.created_at + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short' }) %></td><td><b><%= l.source %></b></td><td><span class="chip <%= l.status %>"><%= l.status %></span></td><td><%= l.message %></td></tr><% }) %>
+      <% if (!logs.length) { %><tr><td class="muted">No activity yet.</td></tr><% } %>
+    </table>
+    <div class="card-actions"><a class="btn-text" href="/admin/api">Go to API & data →</a></div>
+  </div>
+</div>
+<%- include('partials/foot') %>

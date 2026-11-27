@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<div class="layout">
+  <div class="content">
+    <div class="crumbs"><a href="/">Home</a> › IPO</div>
+    <h1 class="page-title"><%= label %></h1>
+    <div class="filters">
+      <div class="seg">
+        <% [['all','All'],['open','Open'],['upcoming','Upcoming'],['closed','Closed'],['listed','Listed']].forEach(([k,l]) => { %>
+          <a class="<%= status === k ? 'on' : '' %>" href="?status=<%= k %>&type=<%= type %><%= year ? '&year=' + year : '' %>"><%= l %></a>
+        <% }) %>
+      </div>
+      <div class="seg">
+        <% [['all','All'],['mainboard','Mainboard'],['sme','SME']].forEach(([k,l]) => { %>
+          <a class="<%= type === k ? 'on' : '' %>" href="?status=<%= status %>&type=<%= k %><%= year ? '&year=' + year : '' %>"><%= l %></a>
+        <% }) %>
+      </div>
+      <% if (years.length) { %>
+      <select onchange="location.search='?status=<%= status %>&type=<%= type %>&year='+this.value" aria-label="Year">
+        <option value="">All years</option>
+        <% years.forEach(y => { %><option <%= y === year ? 'selected' : '' %>><%= y %></option><% }) %>
+      </select>
+      <% } %>
+    </div>
+    <section class="box">
+      <%- include('partials/ipo-table', { rows: list, mode: status === 'listed' ? 'listed' : 'active' }) %>
+    </section>
+  </div>
+  <%- include('partials/sidebar', { indices: [], stocks: [] }) %>
+</div>
+<%- include('partials/footer') %>

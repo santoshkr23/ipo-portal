@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<div class="page-head-row"><h1 class="page-h">Brokers & promotions</h1></div>
+<p class="hint">Brokers appear in the promo strip under the site header and in the “Top brokers” box on the home page. Use your affiliate/referral links as the URL.</p>
+<div class="table-card">
+<table class="st">
+  <thead><tr><th>Broker</th><th>Plan</th><th class="r">Rating</th><th>Strip</th><th>Sidebar</th><th>Order</th><th></th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="7"><div class="empty-state"><p>No brokers yet</p></div></td></tr><% } %>
+  <% list.forEach(b => { %>
+    <tr>
+      <td class="item"><div class="thumb"><% if (b.logo_url) { %><img src="<%= b.logo_url %>" alt=""><% } else { %><%= b.name[0] %><% } %></div>
+        <div class="item-text"><a class="item-title" href="?edit=<%= b.id %>#brokerForm"><%= b.name %></a><div class="item-sub break"><%= b.url || '' %></div>
+        <% if (!b.enabled) { %><span class="chip">hidden</span><% } %></div></td>
+      <td><%= b.plan || '—' %></td><td class="r"><%= b.rating ?? '—' %></td>
+      <td><%= b.in_strip ? '✓' : '—' %></td><td><%= b.in_sidebar ? '✓' : '—' %></td><td><%= b.sort %></td>
+      <td class="nowrap"><a class="btn-text" href="?edit=<%= b.id %>#brokerForm">Edit</a>
+        <form method="post" action="/admin/brokers/<%= b.id %>/delete" style="display:inline" onsubmit="return confirm('Remove <%= b.name %>?')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-text danger">Remove</button></form></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% const e = edit || { enabled: 1, in_strip: 1, in_sidebar: 1, button_color: 'green' }; %>
+<form method="post" action="/admin/brokers/save" class="card settings-card mt" id="brokerForm">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= e.id || '' %>">
+  <h3><%= e.id ? 'Edit broker' : 'Add a broker' %></h3>
+  <div class="fgrid">
+    <label class="field"><span>Name *</span><input name="name" required value="<%= e.name || '' %>"></label>
+    <label class="field"><span>Referral / affiliate URL</span><input name="url" type="url" value="<%= e.url || '' %>"></label>
+    <label class="field"><span>Plan (sidebar)</span><input name="plan" value="<%= e.plan || '' %>" placeholder="₹20 per order"></label>
+    <label class="field"><span>Rating (0–5)</span><input name="rating" type="number" step="0.1" min="0" max="5" value="<%= e.rating ?? '' %>"></label>
+    <label class="field"><span>Strip subtitle</span><input name="strip_text" value="<%= e.strip_text || '' %>" placeholder="Free delivery · ₹20/trade"></label>
+    <label class="field"><span>Button text</span><input name="button_text" value="<%= e.button_text || '' %>" placeholder="Open account"></label>
+    <label class="field"><span>Button colour</span><select name="button_color"><% ['green','blue','red','amber'].forEach(c => { %><option <%= e.button_color === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+    <label class="field"><span>Order</span><input name="sort" type="number" value="<%= e.sort || 0 %>"></label>
+    <label class="field span2"><span>Logo URL</span><input name="logo_url" value="<%= e.logo_url || '' %>"></label>
+  </div>
+  <label class="switch"><input type="checkbox" name="in_strip" value="1" <%= e.in_strip ? 'checked' : '' %>><span>Show in promo strip</span></label>
+  <label class="switch"><input type="checkbox" name="in_sidebar" value="1" <%= e.in_sidebar ? 'checked' : '' %>><span>Show in “Top brokers”</span></label>
+  <label class="switch"><input type="checkbox" name="enabled" value="1" <%= e.enabled ? 'checked' : '' %>><span>Enabled</span></label>
+  <div class="card-actions"><button class="btn-primary">Save broker</button><% if (e.id) { %><a class="btn-text" href="/admin/brokers">Cancel</a><% } %></div>
+</form>
+<%- include('partials/foot') %>

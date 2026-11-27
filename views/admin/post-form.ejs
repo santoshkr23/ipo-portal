@@ -1,0 +1,51 @@
+<%- include('partials/head', { editor: true }) %>
+<% const v = (k) => post[k] ?? ''; %>
+<form method="post" action="/admin/posts/save" class="edit-form" data-editor-form>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<input type="hidden" name="id" value="<%= v('id') %>">
+<div class="page-head-row sticky">
+  <div><a class="back-link" href="/admin/posts">← Blog posts</a><h1 class="page-h"><%= post.id ? 'Edit post' : 'New post' %></h1></div>
+  <div class="head-actions">
+    <% if (post.id && post.status === 'published') { %><a class="btn-text" href="/blog/<%= post.slug %>" target="_blank">View ↗</a><% } %>
+    <button class="btn-outline" name="status" value="draft">Save draft</button>
+    <button class="btn-primary" name="status" value="published"><%= post.status === 'published' ? 'Update' : 'Publish' %></button>
+  </div>
+</div>
+<div class="edit-grid">
+  <div class="edit-main">
+    <section class="card">
+      <label class="field"><span>Title *</span><input name="title" required value="<%= v('title') %>" class="big-input"></label>
+      <label class="field"><span>Summary (shown on cards)</span><textarea name="excerpt" rows="2"><%= v('excerpt') %></textarea></label>
+      <textarea name="content" class="rich" hidden><%= v('content') %></textarea>
+      <div class="editor tall" data-for="content"></div>
+    </section>
+    <section class="card">
+      <h3>SEO</h3>
+      <label class="field"><span>URL slug</span><input name="slug" value="<%= v('slug') %>" placeholder="auto from title"></label>
+      <label class="field"><span>Meta title</span><input name="meta_title" value="<%= v('meta_title') %>"></label>
+      <label class="field"><span>Meta description</span><textarea name="meta_description" rows="2"><%= v('meta_description') %></textarea></label>
+    </section>
+  </div>
+  <aside class="edit-side">
+    <section class="card">
+      <h3>Visibility</h3>
+      <p><span class="vis <%= post.status === 'published' ? 'pub' : 'draft' %>"><%= post.status === 'published' ? '● Public' : '○ Draft' %></span></p>
+      <label class="field"><span>Publish date</span><input type="datetime-local" name="published_at" value="<%= post.published_at ? new Date(new Date(post.published_at).getTime() + 19800000).toISOString().slice(0,16) : '' %>"></label>
+    </section>
+    <section class="card">
+      <h3>Cover image</h3>
+      <div class="logo-prev cover"><% if (post.cover_url) { %><img src="<%= post.cover_url %>" alt=""><% } else { %><span class="muted">No image</span><% } %></div>
+      <label class="field"><span>Image URL</span><input name="cover_url" value="<%= v('cover_url') %>" data-preview=".logo-prev"></label>
+      <label class="btn-outline sm upl">Upload image<input type="file" accept="image/*" data-upload-to="cover_url" hidden></label>
+    </section>
+    <section class="card">
+      <h3>Tags</h3>
+      <label class="field"><span>Comma separated</span><input name="tags" value="<%= v('tags') %>" placeholder="IPO, GMP, Review"></label>
+    </section>
+    <% if (post.id) { %>
+    <section class="card"><button class="btn-danger sm" formaction="/admin/posts/<%= post.id %>/delete" formnovalidate onclick="return confirm('Delete this post?')">Delete post</button></section>
+    <% } %>
+  </aside>
+</div>
+</form>
+<%- include('partials/foot', { editor: true }) %>

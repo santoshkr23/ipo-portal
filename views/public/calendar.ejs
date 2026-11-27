@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › IPO calendar</div>
+<h1 class="page-title">IPO Calendar</h1>
+<p class="lead">Opening, closing, allotment and listing dates for the past week and next 30 days.</p>
+<% const days_ = Object.keys(days); if (!days_.length) { %><div class="box empty">No IPO events in this window.</div><% } %>
+<div class="cal">
+<% days_.forEach(d => { %>
+  <div class="cal-day <%= d === today ? 'today' : d < today ? 'past' : '' %>">
+    <div class="cal-date"><%= fmtDate(d) %><% if (d === today) { %> <span class="tag hot">Today</span><% } %></div>
+    <% days[d].forEach(e => { %>
+      <div class="cal-ev"><span class="ev <%= e.type.toLowerCase() %>"><%= e.type %></span> <a href="/ipo/<%= e.ipo.slug %>"><%= e.ipo.name %></a><% if (e.ipo.category === 'sme') { %><span class="tag sme">SME</span><% } %></div>
+    <% }) %>
+  </div>
+<% }) %>
+</div>
+<%- include('partials/footer') %>

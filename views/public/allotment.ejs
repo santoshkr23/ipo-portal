@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › Allotment status</div>
+<h1 class="page-title">IPO Allotment Status</h1>
+<p class="lead">Check allotment on the registrar's website, or on the BSE / NSE allotment pages.</p>
+<div class="btn-row">
+  <a class="btn" href="https://www.bseindia.com/investors/appli_check.aspx" target="_blank" rel="noopener">BSE allotment check ↗</a>
+  <a class="btn" href="https://www.nseindia.com/products/dynaContent/equities/ipos/ipo_login.jsp" target="_blank" rel="noopener">NSE allotment check ↗</a>
+</div>
+<section class="box">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>IPO</th><th>Allotment date</th><th>Refund</th><th>Shares in demat</th><th>Listing</th><th>Registrar</th><th></th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="7" class="empty">No recent IPOs.</td></tr><% } %>
+  <% list.forEach(i => { %>
+  <tr>
+    <td class="co"><a href="/ipo/<%= i.slug %>"><%= i.name %></a><% if (i.category === 'sme') { %><span class="tag sme">SME</span><% } %></td>
+    <td><%= fmtDate(i.allotment_date) %></td><td><%= fmtDate(i.refund_date) %></td><td><%= fmtDate(i.demat_date) %></td><td><%= fmtDate(i.listing_date) %></td>
+    <td><%= i.registrar || '—' %></td>
+    <td><% if (i.allotment_url) { %><a class="btn sm" href="<%= i.allotment_url %>" target="_blank" rel="noopener">Check ↗</a><% } %></td>
+  </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+</section>
+<%- include('partials/footer') %>

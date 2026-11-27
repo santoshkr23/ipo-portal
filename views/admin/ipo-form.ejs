@@ -1,0 +1,133 @@
+<%- include('partials/head', { editor: true }) %>
+<% const v = (k) => ipo[k] ?? ''; %>
+<form method="post" action="/admin/ipos/save" class="edit-form" data-editor-form>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<input type="hidden" name="id" value="<%= v('id') %>">
+<div class="page-head-row sticky">
+  <div>
+    <a class="back-link" href="/admin/ipos">← IPO listings</a>
+    <h1 class="page-h"><%= ipo.id ? 'IPO details' : 'New IPO' %></h1>
+  </div>
+  <div class="head-actions">
+    <% if (ipo.id) { %><a class="btn-text" href="/ipo/<%= ipo.slug %>" target="_blank">View on site ↗</a><% } %>
+    <button class="btn-primary">Save</button>
+  </div>
+</div>
+
+<div class="edit-grid">
+  <div class="edit-main">
+    <section class="card">
+      <h3>Basics</h3>
+      <div class="fgrid">
+        <label class="field span2"><span>Company name *</span><input name="name" required value="<%= v('name') %>"></label>
+        <label class="field"><span>NSE/BSE symbol</span><input name="symbol" value="<%= v('symbol') %>" placeholder="e.g. TATATECH"></label>
+        <label class="field"><span>URL slug</span><input name="slug" value="<%= v('slug') %>" placeholder="auto from name"></label>
+        <label class="field"><span>Category</span><select name="category"><option value="mainboard" <%= ipo.category !== 'sme' ? 'selected' : '' %>>Mainboard</option><option value="sme" <%= ipo.category === 'sme' ? 'selected' : '' %>>SME</option></select></label>
+        <label class="field"><span>Listing at</span><input name="exchange" value="<%= v('exchange') %>" placeholder="NSE, BSE"></label>
+        <label class="field"><span>Sector / industry</span><input name="sector" value="<%= v('sector') %>" placeholder="e.g. Civil Construction"></label>
+        <label class="field"><span>Issue type</span><input name="issue_type" value="<%= v('issue_type') %>"></label>
+        <label class="field"><span>Face value (₹)</span><input name="face_value" type="number" step="any" value="<%= v('face_value') %>"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Price & size</h3>
+      <div class="fgrid">
+        <label class="field"><span>Price band – low (₹)</span><input name="price_min" type="number" step="any" value="<%= v('price_min') %>"></label>
+        <label class="field"><span>Price band – high (₹)</span><input name="price_max" type="number" step="any" value="<%= v('price_max') %>"></label>
+        <label class="field"><span>Lot size (shares)</span><input name="lot_size" type="number" value="<%= v('lot_size') %>"></label>
+        <label class="field"><span>Total issue size</span><input name="issue_size" value="<%= v('issue_size') %>" placeholder="₹1,200 Cr"></label>
+        <label class="field"><span>Fresh issue</span><input name="fresh_issue" value="<%= v('fresh_issue') %>"></label>
+        <label class="field"><span>Offer for sale</span><input name="ofs" value="<%= v('ofs') %>"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Timeline</h3>
+      <div class="fgrid three">
+        <% [['open_date','Open date'],['close_date','Close date'],['allotment_date','Allotment'],['refund_date','Refund'],['demat_date','Credit to demat'],['listing_date','Listing date']].forEach(([k,l]) => { %>
+          <label class="field"><span><%= l %></span><input type="date" name="<%= k %>" value="<%= v(k) %>"></label>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>GMP, subscription & listing</h3>
+      <div class="fgrid three">
+        <label class="field"><span>GMP (₹)</span><input name="gmp" type="number" step="any" value="<%= v('gmp') %>"></label>
+        <label class="field"><span>Listing price (₹)</span><input name="listing_price" type="number" step="any" value="<%= v('listing_price') %>"></label>
+        <label class="field"><span>Current price (₹)</span><input name="current_price" type="number" step="any" value="<%= v('current_price') %>"></label>
+        <label class="field"><span>QIB (x)</span><input name="sub_qib" type="number" step="any" value="<%= v('sub_qib') %>"></label>
+        <label class="field"><span>NII (x)</span><input name="sub_nii" type="number" step="any" value="<%= v('sub_nii') %>"></label>
+        <label class="field"><span>Retail (x)</span><input name="sub_rii" type="number" step="any" value="<%= v('sub_rii') %>"></label>
+        <label class="field"><span>Employee (x)</span><input name="sub_emp" type="number" step="any" value="<%= v('sub_emp') %>"></label>
+        <label class="field"><span>Total (x)</span><input name="sub_total" type="number" step="any" value="<%= v('sub_total') %>"></label>
+      </div>
+      <% if (ipo.gmp_updated) { %><p class="hint">GMP last changed <%= new Date(ipo.gmp_updated).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></p><% } %>
+    </section>
+
+    <section class="card">
+      <h3>Registrar, managers & documents</h3>
+      <div class="fgrid">
+        <label class="field"><span>Registrar</span><input name="registrar" value="<%= v('registrar') %>"></label>
+        <label class="field"><span>Allotment check URL</span><input name="allotment_url" type="url" value="<%= v('allotment_url') %>"></label>
+        <label class="field span2"><span>Lead managers</span><input name="lead_managers" value="<%= v('lead_managers') %>"></label>
+        <label class="field"><span>Market maker (SME)</span><input name="market_maker" value="<%= v('market_maker') %>"></label>
+        <label class="field"><span>Company website</span><input name="website" type="url" value="<%= v('website') %>"></label>
+        <label class="field"><span>DRHP link</span><input name="drhp_url" type="url" value="<%= v('drhp_url') %>"></label>
+        <label class="field"><span>RHP link</span><input name="rhp_url" type="url" value="<%= v('rhp_url') %>"></label>
+      </div>
+    </section>
+
+    <% [['about','About the company'],['financials','Financials (tip: paste a table)'],['strengths','Strengths'],['risks','Risks'],['review','Review / recommendation']].forEach(([k,l]) => { %>
+    <section class="card">
+      <h3><%= l %></h3>
+      <textarea name="<%= k %>" class="rich" hidden><%= v(k) %></textarea>
+      <div class="editor" data-for="<%= k %>"></div>
+    </section>
+    <% }) %>
+
+    <section class="card">
+      <h3>SEO</h3>
+      <label class="field"><span>Meta title</span><input name="meta_title" value="<%= v('meta_title') %>" placeholder="Auto: <Name> IPO: Date, Price, GMP…"></label>
+      <label class="field"><span>Meta description</span><textarea name="meta_description" rows="2"><%= v('meta_description') %></textarea></label>
+    </section>
+  </div>
+
+  <aside class="edit-side">
+    <section class="card">
+      <h3>Visibility</h3>
+      <label class="switch"><input type="checkbox" name="published" value="1" <%= ipo.published ? 'checked' : '' %>><span>Public</span></label>
+      <label class="switch"><input type="checkbox" name="featured" value="1" <%= ipo.featured ? 'checked' : '' %>><span>Featured (pinned on top)</span></label>
+      <label class="switch"><input type="checkbox" name="locked" value="1" <%= ipo.locked ? 'checked' : '' %>><span>Lock — NSE/BSE sync won't overwrite</span></label>
+    </section>
+    <section class="card">
+      <h3>Status</h3>
+      <label class="field"><span>Mode</span>
+        <select name="status_mode" data-toggle-status><option value="auto" <%= ipo.status_mode !== 'manual' ? 'selected' : '' %>>Automatic from dates</option><option value="manual" <%= ipo.status_mode === 'manual' ? 'selected' : '' %>>Manual</option></select>
+      </label>
+      <label class="field" id="statusField"><span>Status</span>
+        <select name="status"><% ['upcoming','open','closed','listed'].forEach(st => { %><option <%= ipo.status === st ? 'selected' : '' %>><%= st %></option><% }) %></select>
+      </label>
+    </section>
+    <section class="card">
+      <h3>Logo</h3>
+      <div class="logo-prev"><% if (ipo.logo_url) { %><img src="<%= ipo.logo_url %>" alt=""><% } else { %><span class="muted">No logo</span><% } %></div>
+      <label class="field"><span>Logo URL</span><input name="logo_url" value="<%= v('logo_url') %>" data-preview=".logo-prev"></label>
+      <label class="btn-outline sm upl">Upload image<input type="file" accept="image/*" data-upload-to="logo_url" hidden></label>
+    </section>
+    <section class="card">
+      <h3>Rating</h3>
+      <select name="rating"><option value="">No rating</option><% for (let n = 1; n <= 5; n++) { %><option value="<%= n %>" <%= ipo.rating == n ? 'selected' : '' %>><%= '★'.repeat(n) %></option><% } %></select>
+    </section>
+    <% if (ipo.id) { %>
+    <section class="card">
+      <h3>Info</h3>
+      <p class="hint">Source: <b><%= ipo.source %></b><br>Created: <%= ipo.created_at %><br>Updated: <%= ipo.updated_at %></p>
+      <button class="btn-danger sm" formaction="/admin/ipos/<%= ipo.id %>/delete" formnovalidate onclick="return confirm('Delete this IPO permanently?')">Delete IPO</button>
+    </section>
+    <% } %>
+  </aside>
+</div>
+</form>
+<%- include('partials/foot', { editor: true }) %>

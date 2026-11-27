@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › Subscription status</div>
+<h1 class="page-title">IPO Subscription Status (Live)</h1>
+<p class="lead">Category-wise subscription (times) for open and recently closed IPOs. QIB = Qualified Institutional Buyers, NII = Non-Institutional Investors, RII = Retail.</p>
+<section class="box">
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>IPO</th><th>Close date</th><th class="r">QIB</th><th class="r">NII</th><th class="r">Retail</th><th class="r">Employee</th><th class="r">Total</th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="7" class="empty">No open or recently closed IPOs.</td></tr><% } %>
+  <% list.forEach(i => { const x = v => v != null ? fmtNum(v) + 'x' : '—'; %>
+  <tr>
+    <td class="co"><a href="/ipo/<%= i.slug %>"><%= i.name %></a><% if (i.category === 'sme') { %><span class="tag sme">SME</span><% } %> <span class="pill <%= i.status %>"><%= i.status %></span></td>
+    <td><%= fmtDate(i.close_date) %></td>
+    <td class="r"><%= x(i.sub_qib) %></td><td class="r"><%= x(i.sub_nii) %></td><td class="r"><%= x(i.sub_rii) %></td><td class="r"><%= x(i.sub_emp) %></td>
+    <td class="r"><b><%= x(i.sub_total) %></b></td>
+  </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+</section>
+<%- include('partials/footer') %>

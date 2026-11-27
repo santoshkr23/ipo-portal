@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<div class="page-head-row">
+  <h1 class="page-h">Pages</h1>
+  <a class="btn-primary" href="/admin/pages/new">+ New page</a>
+</div>
+<p class="hint">Pages are served at the site root, e.g. <code>/about-us</code>. Tick “Show in menu” to add them to the top navigation; edit the main menu in <a href="/admin/settings?tab=menu">Settings → Menu</a>.</p>
+<div class="table-card">
+<table class="st">
+  <thead><tr><th>Page</th><th>Visibility</th><th>Menu</th><th>Footer</th><th>Order</th><th>Updated</th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="6"><div class="empty-state"><p>No pages yet</p><a class="btn-dark" href="/admin/pages/new">Create page</a></div></td></tr><% } %>
+  <% list.forEach(p => { %>
+    <tr>
+      <td class="item"><div class="item-text">
+        <a class="item-title" href="/admin/pages/<%= p.id %>/edit"><%= p.title %></a>
+        <div class="item-sub">/<%= p.slug %></div>
+        <div class="row-actions"><a href="/admin/pages/<%= p.id %>/edit">Edit</a><a href="/<%= p.slug %>" target="_blank">View</a></div>
+      </div></td>
+      <td><span class="vis <%= p.status === 'published' ? 'pub' : 'draft' %>"><%= p.status === 'published' ? '● Public' : '○ Draft' %></span></td>
+      <td><%= p.show_in_menu ? '✓' : '—' %></td><td><%= p.show_in_footer ? '✓' : '—' %></td><td><%= p.menu_order %></td>
+      <td class="small muted"><%= fmtDate((p.updated_at || '').slice(0,10)) %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('partials/foot') %>

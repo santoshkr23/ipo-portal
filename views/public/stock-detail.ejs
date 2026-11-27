@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › <a href="/stocks">Stocks</a> › <%= symbol %></div>
+<div class="stock-head" data-sym="<%= symbol %>">
+  <div>
+    <h1 class="page-title"><%= q ? q.name : symbol %></h1>
+    <span class="muted"><%= symbol %> · <%= q ? q.source : '' %></span>
+  </div>
+  <div class="stock-price">
+    <b class="price" id="spPrice"><%= q ? fmtNum(q.price) : '—' %></b>
+    <span class="chg <%= q && q.change >= 0 ? 'up' : 'down' %>" id="spChg"><%= q ? (q.change >= 0 ? '+' : '') + fmtNum(q.change) + ' (' + fmtNum(q.pchange) + '%)' : '' %></span>
+  </div>
+</div>
+<section class="box">
+  <div class="box-head"><h2>Price chart</h2>
+    <div class="seg" id="ranges"><a data-r="1d" class="on">1D</a><a data-r="5d">5D</a><a data-r="1mo">1M</a><a data-r="6mo">6M</a><a data-r="1y">1Y</a></div>
+  </div>
+  <div id="chart" class="chart" data-symbol="<%= symbol %>"><span class="muted">Loading chart…</span></div>
+</section>
+<% if (q) { %>
+<div class="stat-grid">
+  <div class="stat"><span>Open</span><b><%= fmtNum(q.open) %></b></div>
+  <div class="stat"><span>High</span><b><%= fmtNum(q.high) %></b></div>
+  <div class="stat"><span>Low</span><b><%= fmtNum(q.low) %></b></div>
+  <div class="stat"><span>Prev. close</span><b><%= fmtNum(q.prev_close) %></b></div>
+</div>
+<% } %>
+<%- include('partials/footer') %>

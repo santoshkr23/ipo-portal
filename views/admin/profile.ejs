@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<h1 class="page-h">Your profile</h1>
+<form method="post" action="/admin/profile" class="card settings-card">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="field"><span>Name</span><input name="name" value="<%= user.name %>"></label>
+  <label class="field"><span>Email</span><input value="<%= user.email %>" disabled></label>
+  <h3 class="mt">Change password</h3>
+  <label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password"></label>
+  <label class="field"><span>New password (min 8)</span><input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+  <div class="card-actions"><button class="btn-primary">Save</button></div>
+</form>
+<%- include('partials/foot') %>

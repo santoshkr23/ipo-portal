@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<h1 class="page-title">Search<%= q ? ': ' + q : '' %></h1>
+<% if (q && !ipos.length && !posts.length) { %><div class="box empty">Nothing found for “<%= q %>”.</div><% } %>
+<% if (ipos.length) { %><section class="box"><div class="box-head"><h2>IPOs</h2></div><%- include('partials/ipo-table', { rows: ipos, mode: 'active' }) %></section><% } %>
+<% if (posts.length) { %>
+<section class="box"><div class="box-head"><h2>Articles</h2></div>
+  <div class="link-list"><% posts.forEach(p => { %><a href="/blog/<%= p.slug %>"><b><%= p.title %></b><br><span class="muted"><%= p.excerpt || '' %></span></a><% }) %></div>
+</section>
+<% } %>
+<%- include('partials/footer') %>

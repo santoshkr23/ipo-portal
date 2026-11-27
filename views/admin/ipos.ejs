@@ -1,0 +1,81 @@
+<%- include('partials/head') %>
+<div class="page-head-row">
+  <h1 class="page-h">IPO listings</h1>
+  <div class="head-actions">
+    <button class="btn-outline" data-sync>⟳ Sync NSE / BSE</button>
+    <a class="btn-primary" href="/admin/ipos/new">+ New IPO</a>
+  </div>
+</div>
+<div class="tabs">
+  <% const total = Object.entries(tabCounts).filter(([k]) => k !== 'drafts').reduce((a, [,v]) => a + v, 0);
+     [['all', 'All', total], ['open', 'Open', tabCounts.open], ['upcoming', 'Upcoming', tabCounts.upcoming], ['closed', 'Closed', tabCounts.closed], ['listed', 'Listed', tabCounts.listed], ['drafts', 'Unpublished', tabCounts.drafts]].forEach(([k, l, c]) => { %>
+    <a class="<%= tab === k ? 'on' : '' %>" href="?tab=<%= k %>"><%= l %><% if (c) { %> <small><%= c %></small><% } %></a>
+  <% }) %>
+</div>
+<form class="filterbar" method="get">
+  <input type="hidden" name="tab" value="<%= tab %>">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+  <input name="q" value="<%= q %>" placeholder="Filter by company or symbol">
+  <select name="type" onchange="this.form.submit()"><option value="">All types</option><option value="mainboard" <%= type === 'mainboard' ? 'selected' : '' %>>Mainboard</option><option value="sme" <%= type === 'sme' ? 'selected' : '' %>>SME</option></select>
+</form>
+<form method="post" action="/admin/ipos/bulk" id="bulkForm">
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="bulkbar" id="bulkbar">
+  <span id="selCount">0 selected</span>
+  <select name="bulk_action"><option value="publish">Publish</option><option value="unpublish">Unpublish</option><option value="feature">Mark featured</option><option value="unfeature">Remove featured</option><option value="lock">Lock (stop sync overwrites)</option><option value="unlock">Unlock</option><option value="delete">Delete</option></select>
+  <button class="btn-outline sm" onclick="return this.form.bulk_action.value !== 'delete' || confirm('Delete the selected IPOs?')">Apply</button>
+</div>
+<div class="table-card">
+<table class="st">
+  <thead>
+    <tr>
+      <th class="cb"><input type="checkbox" data-all aria-label="Select all"></th>
+      <% const sortLink = (k, l) => `<a href="?tab=${tab}&q=${encodeURIComponent(q)}&type=${type}&sort=${k}&dir=${sort === k && dir === 'DESC' ? 'asc' : 'desc'}" class="${sort === k ? 'sorted' : ''}">${l}${sort === k ? (dir === 'DESC' ? ' ↓' : ' ↑') : ''}</a>`; %>
+      <th><%- sortLink('name', 'IPO') %></th>
+      <th>Status</th>
+      <th><%- sortLink('open', 'Dates') %></th>
+      <th class="r">Price</th>
+      <th class="r">GMP (₹)</th>
+      <th class="r">Subs (x)</th>
+      <th>Source</th>
+    </tr>
+  </thead>
+  <tbody>
+  <% if (!list.length) { %>
+    <tr><td colspan="8">
+      <div class="empty-state">
+        <svg viewBox="0 0 120 100" width="160"><rect x="10" y="20" width="100" height="66" rx="8" fill="#e8f0fe"/><path d="M28 70l18-22 14 10 22-26" stroke="#1a73e8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="22" r="12" fill="#34a853"/></svg>
+        <p>No IPOs available</p>
+        <button type="button" class="btn-dark" data-sync>Sync from NSE / BSE</button>
+      </div>
+    </td></tr>
+  <% } %>
+  <% list.forEach(i => { %>
+    <tr>
+      <td class="cb"><input type="checkbox" name="ids" value="<%= i.id %>"></td>
+      <td class="item">
+        <div class="thumb"><% if (i.logo_url) { %><img src="<%= i.logo_url %>" alt=""><% } else { %><%= i.name[0] %><% } %></div>
+        <div class="item-text">
+          <a class="item-title" href="/admin/ipos/<%= i.id %>/edit"><%= i.name %></a>
+          <div class="item-sub"><%= i.symbol || '—' %> · <%= i.category === 'sme' ? 'SME' : 'Mainboard' %> · <%= i.exchange || '' %>
+            <% if (i.featured) { %><span class="chip feat">Featured</span><% } %><% if (i.locked) { %><span class="chip">🔒 Locked</span><% } %>
+          </div>
+          <div class="row-actions">
+            <a href="/admin/ipos/<%= i.id %>/edit">Edit</a>
+            <a href="/ipo/<%= i.slug %>" target="_blank">View</a>
+          </div>
+        </div>
+      </td>
+      <td><span class="vis <%= i.published ? 'pub' : 'draft' %>"><%= i.published ? '● Public' : '○ Draft' %></span><br><span class="chip <%= i.status %>"><%= i.status %></span></td>
+      <td class="nowrap small"><%= fmtDate(i.open_date, false) %> – <%= fmtDate(i.close_date, false) %><br><span class="muted">Listing <%= fmtDate(i.listing_date, false) %></span></td>
+      <td class="r nowrap"><%= i.price_max ? (i.price_min && i.price_min !== i.price_max ? i.price_min + '–' : '') + i.price_max : '—' %></td>
+      <td class="r"><input class="inline-num" type="number" step="any" value="<%= i.gmp ?? '' %>" data-quick="<%= i.id %>" data-field="gmp" aria-label="GMP"></td>
+      <td class="r"><input class="inline-num" type="number" step="any" value="<%= i.sub_total ?? '' %>" data-quick="<%= i.id %>" data-field="sub_total" aria-label="Subscription"></td>
+      <td class="small muted"><%= i.source %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+</form>
+<%- include('partials/foot') %>

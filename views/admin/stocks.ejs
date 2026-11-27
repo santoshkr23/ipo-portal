@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<div class="page-head-row">
+  <h1 class="page-h">Live stocks</h1>
+  <form method="post" action="/admin/stocks/refresh"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-primary">⟳ Refresh prices</button></form>
+</div>
+<p class="hint">Prices refresh automatically every <%= s.quote_refresh_seconds %>s during market hours while visitors are on the site. Sources: NSE first, Yahoo Finance as fallback (change in <a href="/admin/api">API & data</a>).</p>
+
+<div class="idx-row">
+  <% indices.forEach(q => { %><div class="idx-card"><span><%= q.symbol %></span><b><%= fmtNum(q.price) %></b><em class="<%= q.change >= 0 ? 'up' : 'down' %>"><%= q.change >= 0 ? '+' : '' %><%= fmtNum(q.change) %> (<%= fmtNum(q.pchange) %>%)</em></div><% }) %>
+</div>
+
+<section class="card">
+  <h3>Add symbols to the watchlist</h3>
+  <form method="post" action="/admin/stocks/add" class="inline-form">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input name="symbols" placeholder="NSE symbols, comma separated — e.g. WIPRO, ADANIENT, M&M" required>
+    <button class="btn-outline">Add</button>
+  </form>
+</section>
+
+<div class="table-card">
+<table class="st" id="watchTable">
+  <thead><tr><th style="width:28px"></th><th>Symbol</th><th>Name</th><th class="r">LTP</th><th class="r">Change</th><th>Source</th><th>Updated</th><th>Shown</th><th></th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="9"><div class="empty-state"><p>Your watchlist is empty</p></div></td></tr><% } %>
+  <% list.forEach(w => { %>
+    <tr draggable="true" data-id="<%= w.id %>">
+      <td class="drag" title="Drag to reorder">⋮⋮</td>
+      <td><a href="/stocks/<%= w.symbol %>" target="_blank"><b><%= w.symbol %></b></a></td>
+      <td><%= w.name || '' %></td>
+      <td class="r"><%= fmtNum(w.price) %></td>
+      <td class="r <%= w.change >= 0 ? 'up' : 'down' %>"><%= w.price != null ? fmtNum(w.pchange) + '%' : '—' %></td>
+      <td class="small muted"><%= w.source || '—' %></td>
+      <td class="small muted"><%= w.updated_at ? new Date(w.updated_at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—' %></td>
+      <td><form method="post" action="/admin/stocks/<%= w.id %>/toggle"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="chip-btn <%= w.enabled ? 'on' : '' %>"><%= w.enabled ? 'On' : 'Off' %></button></form></td>
+      <td><form method="post" action="/admin/stocks/<%= w.id %>/delete" onsubmit="return confirm('Remove <%= w.symbol %>?')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-text danger">Remove</button></form></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('partials/foot') %>

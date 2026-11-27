@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › Blog<%= tag ? ' › ' + tag : '' %></div>
+<h1 class="page-title"><%= tag ? 'Tag: ' + tag : 'Blog' %></h1>
+<% if (!posts.length) { %><div class="box empty">No posts yet.</div><% } %>
+<div class="cards">
+  <% posts.forEach(p => { %>
+  <a class="card" href="/blog/<%= p.slug %>">
+    <% if (p.cover_url) { %><img src="<%= p.cover_url %>" alt="" loading="lazy"><% } %>
+    <h3><%= p.title %></h3>
+    <p><%= p.excerpt || stripHtml(p.content).slice(0, 160) %></p>
+    <span class="muted"><%= fmtDate((p.published_at || '').slice(0,10)) %></span>
+  </a>
+  <% }) %>
+</div>
+<% if (pages > 1) { %>
+<div class="pager">
+  <% for (let n = 1; n <= pages; n++) { %><a class="<%= n === page ? 'on' : '' %>" href="?page=<%= n %><%= tag ? '&tag=' + encodeURIComponent(tag) : '' %>"><%= n %></a><% } %>
+</div>
+<% } %>
+<%- include('partials/footer') %>

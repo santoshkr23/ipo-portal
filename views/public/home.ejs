@@ -1,0 +1,121 @@
+<%- include('partials/header') %>
+<% const stars = (n) => { n = Math.round(n || 0); return '<span class="stars-on">' + '★'.repeat(n) + '</span><span class="stars-off">' + '★'.repeat(5 - n) + '</span>'; };
+   const sign = (n) => n > 0 ? '+' : ''; %>
+<div class="layout">
+  <div class="content">
+    <section class="board" id="board">
+      <div class="board-bar">
+        <div class="pills" role="tablist">
+          <button class="on" data-cat="all">All</button>
+          <button data-cat="mainboard">Mainboard</button>
+          <button data-cat="sme">SME</button>
+        </div>
+        <div class="board-right">
+          <div class="view-toggle"><button data-view="grid">Grid</button><button data-view="table" class="on">Table</button></div>
+          <a class="btn ghost sm" href="/ipo-gmp">⚲ Filters</a>
+        </div>
+      </div>
+
+      <div class="table-wrap" data-pane="table">
+      <table class="board-table">
+        <thead><tr><th>Company</th><th>GMP</th><th>GMP rating</th><th>Price band</th><th>Period</th></tr></thead>
+        <tbody>
+        <% if (!board.length) { %><tr><td colspan="5" class="empty">No open or upcoming IPOs right now. Check back soon.</td></tr><% } %>
+        <% board.forEach(i => { %>
+          <tr class="st-<%= i.status %>" data-cat="<%= i.category %>">
+            <td>
+              <a class="b-name" href="/ipo/<%= i.slug %>"><%= i.name %></a>
+              <% if (i.sector) { %><div class="b-sector"><%= i.sector %></div><% } %>
+              <div class="b-badges"><span class="bd cat"><%= i.category === 'sme' ? 'SME' : 'Mainboard' %></span><span class="bd <%= i.status %>"><%= i.status %></span></div>
+            </td>
+            <td>
+              <div class="b-gmp <%= i.gmp > 0 ? 'up' : i.gmp < 0 ? 'down' : '' %>"><%= i.gmp != null ? sign(i.gmp) + '₹' + fmtNum(i.gmp) : '₹--' %></div>
+              <div class="b-est <%= i.est_gain > 0 ? 'up' : '' %>"><%= i.est_gain != null ? sign(i.est_gain) + fmtNum(i.est_gain) + '% est.' : '% est.' %></div>
+            </td>
+            <td class="b-stars"><%- stars(i.rating) %></td>
+            <td class="b-num"><%= i.price_max ? fmtNum(i.price_max) : '' %></td>
+            <td class="b-num"><%= i.open_date ? (i.open_date.slice(5,7) === (i.close_date || '').slice(5,7) ? +i.open_date.slice(8) + ' - ' + fmtDate(i.close_date).replace(/ \d{4}$/, '') : fmtDate(i.open_date, false) + ' - ' + fmtDate(i.close_date, false)) : '—' %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="board-grid" data-pane="grid" hidden>
+        <% board.forEach(i => { %>
+        <a class="g-card st-<%= i.status %>" data-cat="<%= i.category %>" href="/ipo/<%= i.slug %>">
+          <div class="g-top"><b><%= i.name %></b><span class="bd <%= i.status %>"><%= i.status %></span></div>
+          <% if (i.sector) { %><div class="b-sector"><%= i.sector %></div><% } %>
+          <div class="g-row"><span>GMP</span><b class="<%= i.gmp > 0 ? 'up' : '' %>"><%= i.gmp != null ? sign(i.gmp) + '₹' + fmtNum(i.gmp) : '—' %> <small><%= i.est_gain != null ? '(' + fmtNum(i.est_gain) + '%)' : '' %></small></b></div>
+          <div class="g-row"><span>Price</span><b><%= i.price_label %></b></div>
+          <div class="g-row"><span>Dates</span><b><%= fmtDate(i.open_date, false) %> – <%= fmtDate(i.close_date, false) %></b></div>
+          <div class="g-row"><span>Rating</span><b class="b-stars"><%- stars(i.rating) %></b></div>
+        </a>
+        <% }) %>
+      </div>
+    </section>
+
+    <% if (s.ad_code) { %><div class="ad"><%- s.ad_code %></div><% } %>
+
+    <section class="box">
+      <div class="box-head"><h2>Recently Listed IPOs — Listing Gains</h2><a href="/ipo?status=listed">View all →</a></div>
+      <%- include('partials/ipo-table', { rows: listed, mode: 'listed' }) %>
+    </section>
+
+    <% if (s.home_show_blog === '1' && posts.length) { %>
+    <section class="box">
+      <div class="box-head"><h2>Latest from the blog</h2><a href="/blog">All posts →</a></div>
+      <div class="cards">
+        <% posts.forEach(p => { %>
+        <a class="card" href="/blog/<%= p.slug %>">
+          <% if (p.cover_url) { %><img src="<%= p.cover_url %>" alt="" loading="lazy"><% } %>
+          <h3><%= p.title %></h3>
+          <p><%= p.excerpt || '' %></p>
+          <span class="muted"><%= fmtDate((p.published_at || '').slice(0,10)) %></span>
+        </a>
+        <% }) %>
+      </div>
+    </section>
+    <% } %>
+  </div>
+
+  <aside class="side">
+    <% const top = (brokers || []).filter(b => b.in_sidebar); if (top.length) { %>
+    <div class="box">
+      <div class="box-head"><h2>🏅 Top Brokers <%= new Date().getFullYear() %></h2></div>
+      <div class="broker-list">
+        <% top.forEach((b, n) => { %>
+        <a class="broker <%= n === 0 ? 'first' : '' %>" href="<%= b.url || '#' %>" target="_blank" rel="sponsored noopener">
+          <span class="rank"><%= n + 1 %></span>
+          <% if (b.logo_url) { %><img src="<%= b.logo_url %>" alt=""><% } else { %><span class="b-logo"><%= b.name[0] %></span><% } %>
+          <span class="b-info"><b><%= b.name %></b><small><%= b.plan || '' %></small></span>
+          <% if (b.rating != null) { %><span class="b-rate"><span class="stars-on"><%= '★'.repeat(Math.round(b.rating)) %></span><b><%= b.rating %></b></span><% } %>
+        </a>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+    <div class="box">
+      <div class="box-head"><h2>⚡ Quick Links</h2></div>
+      <div class="link-list">
+        <a href="/ipo-gmp">Live IPO GMP</a>
+        <a href="/ipo-subscription">Subscription status</a>
+        <a href="/ipo-allotment-status">Allotment status</a>
+        <a href="/ipo-calendar">IPO calendar</a>
+        <a href="/ipo?status=listed">Listing gains</a>
+        <a href="/stocks">Live stock prices</a>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-head"><h2>Market now</h2><a href="/stocks">Live →</a></div>
+      <table class="data compact" id="sideIndices"><tbody>
+        <% (indices || []).forEach(q => { %>
+        <tr data-sym="<%= q.symbol %>"><td><a href="/stocks/<%= encodeURIComponent(q.symbol) %>"><%= q.symbol %></a></td><td class="r price"><%= fmtNum(q.price) %></td><td class="r chg <%= q.change >= 0 ? 'up' : 'down' %>"><%= (q.pchange >= 0 ? '+' : '') + fmtNum(q.pchange) %>%</td></tr>
+        <% }) %>
+        <% if (!(indices || []).length) { %><tr><td class="empty">Prices load during market hours.</td></tr><% } %>
+      </tbody></table>
+    </div>
+    <div class="box note"><strong>Disclaimer:</strong> <%= s.disclaimer_text %></div>
+  </aside>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,34 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › Stocks</div>
+<h1 class="page-title">Live Stock Market</h1>
+<p class="lead">Prices refresh automatically during market hours (9:15 AM – 3:30 PM IST). <span id="lastUpd" class="muted"></span></p>
+<div class="idx-cards" id="idxCards">
+  <% indices.forEach(q => { %>
+  <a class="idx" href="/stocks/<%= encodeURIComponent(q.symbol) %>" data-sym="<%= q.symbol %>">
+    <span class="idx-name"><%= q.symbol %></span>
+    <b class="price"><%= fmtNum(q.price) %></b>
+    <span class="chg <%= q.change >= 0 ? 'up' : 'down' %>"><%= (q.change >= 0 ? '+' : '') + fmtNum(q.change) %> (<%= fmtNum(q.pchange) %>%)</span>
+  </a>
+  <% }) %>
+</div>
+<section class="box">
+  <div class="box-head"><h2>Watchlist</h2></div>
+  <div class="table-wrap">
+  <table class="data" id="stockTable">
+    <thead><tr><th>Symbol</th><th>Company</th><th class="r">LTP</th><th class="r">Change</th><th class="r">% Change</th><th class="r">Open</th><th class="r">High</th><th class="r">Low</th><th class="r">Prev. close</th></tr></thead>
+    <tbody>
+    <% if (!stocks.length) { %><tr><td colspan="9" class="empty">Prices will appear after the first refresh.</td></tr><% } %>
+    <% stocks.forEach(q => { %>
+      <tr data-sym="<%= q.symbol %>">
+        <td><a href="/stocks/<%= q.symbol %>"><b><%= q.symbol %></b></a></td><td><%= q.name %></td>
+        <td class="r price"><%= fmtNum(q.price) %></td>
+        <td class="r chg <%= q.change >= 0 ? 'up' : 'down' %>"><%= (q.change >= 0 ? '+' : '') + fmtNum(q.change) %></td>
+        <td class="r pchg <%= q.change >= 0 ? 'up' : 'down' %>"><%= fmtNum(q.pchange) %>%</td>
+        <td class="r"><%= fmtNum(q.open) %></td><td class="r"><%= fmtNum(q.high) %></td><td class="r"><%= fmtNum(q.low) %></td><td class="r"><%= fmtNum(q.prev_close) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</section>
+<%- include('partials/footer') %>

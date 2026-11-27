@@ -1,0 +1,115 @@
+<%- include('partials/header') %>
+<div class="layout">
+<div class="content">
+  <div class="crumbs"><a href="/">Home</a> › <a href="/ipo">IPO</a> › <%= ipo.name %></div>
+  <div class="ipo-head">
+    <% if (ipo.logo_url) { %><img class="ipo-logo" src="<%= ipo.logo_url %>" alt="<%= ipo.name %> logo"><% } %>
+    <div>
+      <h1 class="page-title"><%= ipo.name %> IPO</h1>
+      <div class="ipo-meta">
+        <span class="pill <%= ipo.status %>"><%= ipo.status %></span>
+        <span class="tag <%= ipo.category === 'sme' ? 'sme' : '' %>"><%= ipo.category === 'sme' ? 'SME IPO' : 'Mainboard IPO' %></span>
+        <span class="muted"><%= ipo.exchange %></span>
+        <% if (ipo.symbol) { %><span class="muted">Symbol: <b><%= ipo.symbol %></b></span><% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><span>Price band</span><b><%= ipo.price_label %></b></div>
+    <div class="stat"><span>Lot size</span><b><%= ipo.lot_size ? ipo.lot_size + ' shares' : '—' %></b></div>
+    <div class="stat"><span>Min. investment</span><b><%= ipo.min_invest ? '₹' + fmtNum(ipo.min_invest, 0) : '—' %></b></div>
+    <div class="stat"><span>GMP</span><b class="<%= ipo.gmp > 0 ? 'up' : ipo.gmp < 0 ? 'down' : '' %>"><%= ipo.gmp != null ? '₹' + fmtNum(ipo.gmp) + (ipo.est_gain != null ? ' (' + fmtNum(ipo.est_gain, 1) + '%)' : '') : '—' %></b></div>
+    <div class="stat"><span>Subscribed</span><b><%= ipo.sub_total != null ? fmtNum(ipo.sub_total) + ' times' : '—' %></b></div>
+    <div class="stat"><span>Issue size</span><b><%= ipo.issue_size || '—' %></b></div>
+  </div>
+
+  <% if (ipo.status === 'listed' && ipo.listing_price) { %>
+  <div class="box listing-box">
+    Listed at <b>₹<%= fmtNum(ipo.listing_price) %></b> vs issue price ₹<%= fmtNum(ipo.price_max) %> —
+    <b class="<%= ipo.listing_gain >= 0 ? 'up' : 'down' %>"><%= fmtNum(ipo.listing_gain) %>% listing gain</b>
+    <% if (ipo.symbol) { %> · <a href="/stocks/<%= ipo.symbol %>">Live share price →</a><% } %>
+  </div>
+  <% } %>
+
+  <section class="box">
+    <div class="box-head"><h2>IPO details</h2></div>
+    <table class="data kv">
+      <tr><th>IPO date</th><td><%= fmtDate(ipo.open_date) %> to <%= fmtDate(ipo.close_date) %></td></tr>
+      <tr><th>Listing date</th><td><%= fmtDate(ipo.listing_date) %></td></tr>
+      <tr><th>Face value</th><td><%= ipo.face_value ? '₹' + ipo.face_value + ' per share' : '—' %></td></tr>
+      <tr><th>Price band</th><td><%= ipo.price_label %> per share</td></tr>
+      <tr><th>Lot size</th><td><%= ipo.lot_size ? ipo.lot_size + ' shares' : '—' %></td></tr>
+      <tr><th>Total issue size</th><td><%= ipo.issue_size || '—' %></td></tr>
+      <% if (ipo.fresh_issue) { %><tr><th>Fresh issue</th><td><%= ipo.fresh_issue %></td></tr><% } %>
+      <% if (ipo.ofs) { %><tr><th>Offer for sale</th><td><%= ipo.ofs %></td></tr><% } %>
+      <tr><th>Issue type</th><td><%= ipo.issue_type || '—' %></td></tr>
+      <tr><th>Listing at</th><td><%= ipo.exchange || '—' %></td></tr>
+      <% if (ipo.lead_managers) { %><tr><th>Lead managers</th><td><%= ipo.lead_managers %></td></tr><% } %>
+      <% if (ipo.registrar) { %><tr><th>Registrar</th><td><%= ipo.registrar %></td></tr><% } %>
+      <% if (ipo.market_maker) { %><tr><th>Market maker</th><td><%= ipo.market_maker %></td></tr><% } %>
+    </table>
+  </section>
+
+  <section class="box">
+    <div class="box-head"><h2>IPO timeline (tentative)</h2></div>
+    <ol class="timeline">
+      <% [['Opens', ipo.open_date], ['Closes', ipo.close_date], ['Basis of allotment', ipo.allotment_date], ['Refunds', ipo.refund_date], ['Shares credited to demat', ipo.demat_date], ['Listing', ipo.listing_date]].forEach(([l, d]) => { %>
+        <li class="<%= d && d <= new Date(Date.now() + 19800000).toISOString().slice(0,10) ? 'done' : '' %>"><span><%= l %></span><b><%= fmtDate(d) %></b></li>
+      <% }) %>
+    </ol>
+    <% if (ipo.allotment_url) { %><a class="btn" href="<%= ipo.allotment_url %>" target="_blank" rel="noopener">Check allotment status ↗</a><% } %>
+  </section>
+
+  <section class="box">
+    <div class="box-head"><h2>Subscription status</h2><% if (ipo.sub_updated) { %><span class="muted">Updated <%= fmtDate(ipo.sub_updated.slice(0,10)) %></span><% } %></div>
+    <table class="data">
+      <thead><tr><th>Category</th><th class="r">Subscribed (times)</th></tr></thead>
+      <tbody>
+      <% [['QIB', ipo.sub_qib], ['NII', ipo.sub_nii], ['Retail', ipo.sub_rii], ['Employee', ipo.sub_emp], ['Total', ipo.sub_total]].forEach(([l, v]) => { if (v == null && l !== 'Total') return; %>
+        <tr><td><%= l %></td><td class="r"><%= v != null ? fmtNum(v) + 'x' : '—' %></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <% if (ipo.gmp != null) { %>
+  <section class="box">
+    <div class="box-head"><h2>Grey market premium (GMP)</h2></div>
+    <p>The latest GMP of <%= ipo.name %> IPO is <b>₹<%= fmtNum(ipo.gmp) %></b><% if (ipo.est_listing != null) { %>, which indicates an estimated listing price of <b>₹<%= fmtNum(ipo.est_listing) %></b> (<%= fmtNum(ipo.est_gain, 1) %>%)<% } %>.</p>
+    <p class="muted small"><%= s.disclaimer_text %></p>
+  </section>
+  <% } %>
+
+  <% if (ipo.about) { %><section class="box prose"><div class="box-head"><h2>About the company</h2></div><%- ipo.about %></section><% } %>
+  <% if (ipo.financials) { %><section class="box prose"><div class="box-head"><h2>Financials</h2></div><%- ipo.financials %></section><% } %>
+  <% if (ipo.strengths || ipo.risks) { %>
+  <div class="two">
+    <% if (ipo.strengths) { %><section class="box prose"><div class="box-head"><h2>Strengths</h2></div><%- ipo.strengths %></section><% } %>
+    <% if (ipo.risks) { %><section class="box prose"><div class="box-head"><h2>Risks</h2></div><%- ipo.risks %></section><% } %>
+  </div>
+  <% } %>
+  <% if (ipo.review) { %>
+  <section class="box prose"><div class="box-head"><h2>Our review</h2><% if (ipo.rating) { %><span class="stars"><%= '★'.repeat(ipo.rating) + '☆'.repeat(5 - ipo.rating) %></span><% } %></div><%- ipo.review %></section>
+  <% } %>
+
+  <% if (ipo.drhp_url || ipo.rhp_url || ipo.website) { %>
+  <div class="btn-row">
+    <% if (ipo.drhp_url) { %><a class="btn ghost" href="<%= ipo.drhp_url %>" target="_blank" rel="noopener">DRHP ↗</a><% } %>
+    <% if (ipo.rhp_url) { %><a class="btn ghost" href="<%= ipo.rhp_url %>" target="_blank" rel="noopener">RHP ↗</a><% } %>
+    <% if (ipo.website) { %><a class="btn ghost" href="<%= ipo.website %>" target="_blank" rel="noopener nofollow">Company website ↗</a><% } %>
+  </div>
+  <% } %>
+</div>
+<aside class="side">
+  <div class="box">
+    <div class="box-head"><h2>Other open & upcoming IPOs</h2></div>
+    <div class="link-list">
+      <% related.forEach(r => { %><a href="/ipo/<%= r.slug %>"><%= r.name %> <span class="pill <%= r.status %>"><%= r.status %></span></a><% }) %>
+      <% if (!related.length) { %><span class="muted">None right now.</span><% } %>
+    </div>
+  </div>
+  <div class="box note"><strong>Disclaimer:</strong> <%= s.disclaimer_text %></div>
+</aside>
+</div>
+<%- include('partials/footer') %>

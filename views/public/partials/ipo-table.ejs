@@ -1,0 +1,41 @@
+<%# locals: rows, mode ('active' | 'listed' | 'closed') %>
+<div class="table-wrap">
+<table class="data">
+  <thead>
+    <% if (mode === 'listed') { %>
+    <tr><th>Company</th><th>Listing date</th><th class="r">Issue price</th><th class="r">Listing price</th><th class="r">Listing gain</th><th class="r">Current</th><th class="r">Gain now</th></tr>
+    <% } else { %>
+    <tr><th>Company</th><th>Open</th><th>Close</th><th class="r">Price band</th><th class="r">Lot</th><th class="r">Issue size</th><th class="r">GMP</th><th>Status</th></tr>
+    <% } %>
+  </thead>
+  <tbody>
+  <% if (!rows.length) { %><tr><td colspan="8" class="empty">No IPOs here right now.</td></tr><% } %>
+  <% rows.forEach(i => { %>
+    <tr>
+      <td class="co">
+        <a href="/ipo/<%= i.slug %>"><%= i.name %></a>
+        <% if (i.category === 'sme') { %><span class="tag sme">SME</span><% } %>
+        <% if (i.featured) { %><span class="tag hot">★</span><% } %>
+        <div class="sub"><%= i.exchange || '' %></div>
+      </td>
+      <% if (mode === 'listed') { %>
+        <td><%= fmtDate(i.listing_date) %></td>
+        <td class="r"><%= i.price_max ? '₹' + fmtNum(i.price_max) : '—' %></td>
+        <td class="r"><%= i.listing_price ? '₹' + fmtNum(i.listing_price) : '—' %></td>
+        <td class="r <%= i.listing_gain > 0 ? 'up' : i.listing_gain < 0 ? 'down' : '' %>"><%= i.listing_gain != null ? fmtNum(i.listing_gain) + '%' : '—' %></td>
+        <td class="r"><%= i.current_price ? '₹' + fmtNum(i.current_price) : '—' %></td>
+        <td class="r <%= i.current_gain > 0 ? 'up' : i.current_gain < 0 ? 'down' : '' %>"><%= i.current_gain != null ? fmtNum(i.current_gain) + '%' : '—' %></td>
+      <% } else { %>
+        <td><%= fmtDate(i.open_date, false) %></td>
+        <td><%= fmtDate(i.close_date, false) %></td>
+        <td class="r nowrap"><%= i.price_label %></td>
+        <td class="r"><%= i.lot_size || '—' %></td>
+        <td class="r"><%= i.issue_size || '—' %></td>
+        <td class="r <%= i.gmp > 0 ? 'up' : i.gmp < 0 ? 'down' : '' %>"><%= i.gmp != null ? '₹' + fmtNum(i.gmp) : '—' %><% if (i.est_gain != null) { %><div class="sub">(<%= fmtNum(i.est_gain, 1) %>%)</div><% } %></td>
+        <td><span class="pill <%= i.status %>"><%= i.status %></span></td>
+      <% } %>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
