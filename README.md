@@ -71,6 +71,24 @@ To update later, push your changes to GitHub from your PC, then on the VPS run `
 
 Useful commands: `pm2 logs ipo-portal`, `pm2 restart ipo-portal`, `pm2 status`.
 
+## Docker
+
+Run it on your own computer (needs Docker and Git), then open http://localhost:3000:
+
+```bash
+git clone https://github.com/santoshkr23/ipo-portal.git
+cd ipo-portal
+docker compose up -d --build
+```
+
+Update a Docker install on a Linux VPS. Run this as root:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/santoshkr23/ipo-portal/main/deploy/redeploy.sh | bash
+```
+
+This works even if the app folder isn't a Git folder. It builds the new version first, backs up the database to `/root/ipo-portal-backups`, and keeps your compose settings and data. If the new version doesn't start, it goes back to the old one.
+
 ## About NSE/BSE data
 
 NSE and BSE don't have a free official API. This app reads the same public JSON their websites use, with proper cookies and headers. Those endpoints can change, and they sometimes block data-center IPs. When that happens:
