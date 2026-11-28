@@ -4,6 +4,7 @@ import { setting } from '../settings.js';
 import { markDemand } from '../market/sync.js';
 import { intraday } from '../market/yahoo.js';
 import { enrich } from './public.js';
+import * as alerts from '../alerts.js';
 
 const r = Router();
 
@@ -16,6 +17,36 @@ r.get('/market', (req, res) => {
     indices: all("SELECT * FROM quotes WHERE kind = 'index'"),
     stocks: all("SELECT q.* FROM quotes q JOIN watchlist w ON w.symbol = q.symbol WHERE w.enabled = 1 ORDER BY w.sort, w.id"),
   });
+});
+
+// GMP alerts: bell list and browser notification sign-up
+r.get('/alerts', (req, res) => {
+  const push = setting('alerts_enabled') === '1' && setting('push_enabled') === '1';
+  res.set('Cache-Control', 'no-store');
+  res.json({ alerts: alerts.recentAlerts(), push, key: push ? alerts.pushKey() : '' });
+});
+const hits = new Map();
+function limit(req, res, next) {
+  if (hits.size > 5000) hits.clear();
+  const h = hits.get(req.ip);
+  if (!h || Date.now() - h.t > 3600e3) { hits.set(req.ip, { n: 1, t: Date.now() }); return next(); }
+  if (++h.n > 60) return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+  next();
+}
+r.post('/alerts/subscribe', limit, (req, res) => {
+  if (setting('alerts_enabled') !== '1' || setting('push_enabled') !== '1') return res.status(404).json({ error: 'Notifications are turned off.' });
+  const sub = req.body?.subscription;
+  if (!alerts.validSubscription(sub)) return res.status(400).json({ error: 'This browser is not supported for notifications.' });
+  const out = alerts.subscribe(sub);
+  if (!out.ok) return res.status(503).json({ error: 'Notifications are full right now. Please try again later.' });
+  if (out.isNew) {
+    alerts.pushOne({ endpoint: sub.endpoint, ...sub.keys }, { title: 'GMP alerts are on', body: 'You will get a notification when an IPO GMP changes.', url: '/ipo-gmp' }).catch(() => {});
+  }
+  res.json({ ok: true });
+});
+r.post('/alerts/unsubscribe', limit, (req, res) => {
+  alerts.unsubscribe(String(req.body?.endpoint || ''));
+  res.json({ ok: true });
 });
 
 const chartCache = new Map();

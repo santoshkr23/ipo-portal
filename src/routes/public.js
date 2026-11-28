@@ -101,6 +101,14 @@ r.get('/ipo-allotment-status', (req, res) => {
   res.render('public/allotment', { title: 'IPO Allotment Status', list });
 });
 
+// Lets visitors add the site to their Home Screen (iPhone needs this for notifications)
+r.get('/manifest.webmanifest', (req, res) => {
+  const { site_name: name, primary_color: color } = res.locals.s;
+  res.type('application/manifest+json').send(JSON.stringify({
+    name, short_name: name, id: '/', start_url: '/', scope: '/', display: 'standalone', background_color: '#ffffff', theme_color: color,
+    icons: [192, 512].map((n) => ({ src: `/icons/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })),
+  }));
+});
 r.get('/ipo/:slug', (req, res, next) => {
   const ipo = enrich(get(`SELECT * FROM ipos WHERE slug = ? AND ${PUB}`, [req.params.slug]));
   if (!ipo) return next();
@@ -109,6 +117,7 @@ r.get('/ipo/:slug', (req, res, next) => {
     title: ipo.meta_title || `${ipo.name} IPO: Date, Price, GMP, Subscription & Review`,
     metaDescription: ipo.meta_description || `${ipo.name} IPO opens ${ipo.open_date || 'soon'} with price band ${ipo.price_label}. Check GMP, lot size, subscription status, allotment and listing date.`,
     ipo, related,
+    ratings: all('SELECT * FROM broker_ratings WHERE ipo_id = ? ORDER BY published_on IS NULL, published_on DESC, id DESC', [ipo.id]),
   });
 });
 

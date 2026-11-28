@@ -23,6 +23,8 @@ An IPO information website (mainboard + SME IPOs, live GMP, subscription, allotm
 
 - **Dashboard:** IPO counts, open IPOs, market, top posts, sync log.
 - **IPO listings:** tabs (Open/Upcoming/Closed/Listed/Unpublished), search, sort, bulk publish/feature/lock/delete, **inline GMP & subscription editing**, one-click NSE/BSE sync, full edit form with a rich-text editor.
+- **GMP alerts:** each GMP change shows on the website bell and can also go to browser notifications (needs HTTPS) and your Telegram channel. Alerts wait 60 seconds so you can fix typos.
+- **Broker ratings:** open an IPO, then **Broker ratings**, to add published ratings with source links.
 - **Live stocks:** add/remove/reorder watchlist symbols, refresh prices.
 - **Brokers & promos:** broker cards in the header strip and the "Top brokers" box (use your affiliate links).
 - **Blog posts / Pages:** rich-text editor with an HTML mode, cover images, tags, SEO fields, drafts.

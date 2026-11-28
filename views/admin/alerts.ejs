@@ -1,0 +1,51 @@
+<%- include('partials/head') %>
+<div class="page-head-row"><h1 class="page-h">GMP alerts</h1></div>
+<p class="hint">When you change an IPO's GMP, visitors are alerted automatically. Alerts wait <b><%= s.alert_delay_seconds %> seconds</b>, so you can fix a typo first. Unpublished and listed IPOs don't send alerts.</p>
+
+<% if (user.role === 'admin') { %>
+<form method="post" action="/admin/alerts" class="card settings-card" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h3>Where alerts go</h3>
+  <label class="switch"><input type="checkbox" name="alerts_enabled" value="1" <%= s.alerts_enabled === '1' ? 'checked' : '' %>><span>GMP alerts on (also shows the bell on the website)</span></label>
+  <label class="switch"><input type="checkbox" name="push_enabled" value="1" <%= s.push_enabled === '1' ? 'checked' : '' %>><span>Browser notifications (<%= subs %> subscribed). Needs HTTPS.</span></label>
+  <label class="switch"><input type="checkbox" name="telegram_enabled" value="1" <%= s.telegram_enabled === '1' ? 'checked' : '' %>><span>Telegram channel</span></label>
+  <div class="fgrid">
+    <label class="field"><span>Wait before sending (seconds)</span><input name="alert_delay_seconds" type="number" min="0" max="3600" value="<%= s.alert_delay_seconds %>"></label>
+    <label class="field"><span>Website address (for links in Telegram)</span><input name="site_url" type="url" value="<%= s.site_url %>" placeholder="https://yourdomain.com"></label>
+    <label class="field"><span>Telegram bot token <%= s.telegram_token ? '(saved)' : '' %></span><input name="telegram_token" type="password" autocomplete="new-password" placeholder="<%= s.telegram_token ? 'Leave blank to keep the saved token' : 'From @BotFather' %>"></label>
+    <label class="field"><span>Telegram channel username or ID</span><input name="telegram_chat" value="<%= s.telegram_chat %>" placeholder="@yourchannel"></label>
+    <label class="field span2"><span>Telegram join link (shown to visitors)</span><input name="social_telegram" type="url" value="<%= s.social_telegram %>" placeholder="https://t.me/yourchannel"></label>
+  </div>
+  <% if (s.telegram_token) { %><label class="switch"><input type="checkbox" name="clear_token" value="1"><span>Remove the saved bot token</span></label><% } %>
+  <div class="card-actions"><button class="btn-primary">Save</button></div>
+</form>
+<form method="post" action="/admin/alerts/telegram-test" class="card settings-card mt" onsubmit="return confirm('Post a test message to your Telegram channel?')">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h3>Set up Telegram</h3>
+  <ol class="hint">
+    <li>In Telegram, open <b>@BotFather</b>, send <b>/newbot</b> and follow the steps to get a bot token.</li>
+    <li>Create a channel, then add the bot as an admin that can post messages.</li>
+    <li>Enter the token and channel above, turn on Telegram, then save and send a test.</li>
+  </ol>
+  <div class="card-actions"><button class="btn-outline">Send Telegram test</button></div>
+</form>
+<% } %>
+
+<h3 class="mt">Recent alerts</h3>
+<div class="table-card">
+<table class="st">
+  <thead><tr><th>Alert</th><th>Result</th><th>Sent (UTC)</th><th></th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="4"><div class="empty-state"><p>No alerts yet. Change an IPO's GMP to send the first one.</p></div></td></tr><% } %>
+  <% list.forEach(a => { %>
+    <tr>
+      <td><b><%= a.title %></b><div class="item-sub"><%= a.body %></div></td>
+      <td><%= a.result || 'Sending…' %></td>
+      <td class="nowrap"><%= a.created_at %></td>
+      <td><form method="post" action="/admin/alerts/<%= a.id %>/delete" onsubmit="return confirm('Remove this alert from the website bell? Notifications already sent cannot be recalled.')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-text danger">Remove</button></form></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('partials/foot') %>

@@ -11,6 +11,7 @@ import { syncIpos, refreshQuotes } from '../market/sync.js';
 import { fetchSource } from '../market/generic.js';
 import * as nse from '../market/nse.js';
 import * as yahoo from '../market/yahoo.js';
+import { gmpChanged, telegram } from '../alerts.js';
 
 const r = Router();
 const UPLOAD_DIR = path.resolve('public/uploads');
@@ -126,10 +127,12 @@ r.post('/ipos/save', (req, res) => {
   if (id) {
     update('ipos', id, o);
     if (o.gmp != null && o.gmp !== existing.gmp) run('INSERT INTO gmp_history (ipo_id, gmp) VALUES (?,?)', [id, o.gmp]);
+    gmpChanged(id, existing.gmp, o.gmp);
     flash(res, 'IPO updated'); return res.redirect(`/admin/ipos/${id}/edit`);
   }
   const newId = insert('ipos', { ...o, source: 'manual' });
   if (o.gmp != null) run('INSERT INTO gmp_history (ipo_id, gmp) VALUES (?,?)', [newId, o.gmp]);
+  gmpChanged(newId, null, o.gmp);
   flash(res, 'IPO created');
   res.redirect(`/admin/ipos/${newId}/edit`);
 });
@@ -148,6 +151,8 @@ r.post('/ipos/bulk', (req, res) => {
 });
 // Quick inline GMP / subscription update from the list
 r.post('/ipos/:id/quick', (req, res) => {
+  const before = get('SELECT gmp FROM ipos WHERE id = ?', [req.params.id]);
+  if (!before) return res.status(404).json({ ok: false });
   const o = {};
   if ('gmp' in req.body) {
     o.gmp = num(req.body.gmp); o.gmp_updated = new Date().toISOString();
@@ -155,7 +160,41 @@ r.post('/ipos/:id/quick', (req, res) => {
   }
   if ('sub_total' in req.body) { o.sub_total = num(req.body.sub_total); o.sub_updated = new Date().toISOString(); }
   update('ipos', req.params.id, o);
+  if ('gmp' in o) gmpChanged(req.params.id, before.gmp, o.gmp);
   res.json({ ok: true });
+});
+// Ratings published by brokers, each with a source link
+const RATINGS = ['Subscribe', 'Subscribe for long term', 'Neutral', 'Avoid'];
+r.get('/ipos/:id/ratings', (req, res) => {
+  const ipo = get('SELECT * FROM ipos WHERE id = ?', [req.params.id]);
+  if (!ipo) return res.redirect('/admin/ipos');
+  res.render('admin/ratings', {
+    title: 'Broker ratings', ipo, ratings: RATINGS,
+    list: all('SELECT * FROM broker_ratings WHERE ipo_id = ? ORDER BY id DESC', [ipo.id]),
+    edit: req.query.edit ? get('SELECT * FROM broker_ratings WHERE id = ? AND ipo_id = ?', [String(req.query.edit), ipo.id]) : null,
+  });
+});
+r.post('/ipos/:id/ratings', (req, res) => {
+  const ipo = get('SELECT id FROM ipos WHERE id = ?', [req.params.id]);
+  if (!ipo) return res.redirect('/admin/ipos');
+  const b = req.body; const back = `/admin/ipos/${ipo.id}/ratings`;
+  const broker = String(b.broker || '').trim().slice(0, 80);
+  const source = String(b.source_url || '').trim();
+  if (!broker || !RATINGS.includes(b.rating) || !/^https?:\/\/\S+$/i.test(source) || source.length > 500) {
+    flash(res, 'Enter the broker, rating and a source link starting with https://', 'error');
+    return res.redirect(back);
+  }
+  const o = { ipo_id: ipo.id, broker, rating: b.rating, source_url: source, published_on: /^\d{4}-\d{2}-\d{2}$/.test(b.published_on || '') ? b.published_on : null };
+  const id = parseInt(b.rating_id) || 0;
+  if (!id) insert('broker_ratings', o);
+  else if (get('SELECT id FROM broker_ratings WHERE id = ? AND ipo_id = ?', [id, ipo.id])) update('broker_ratings', id, o);
+  flash(res, 'Rating saved');
+  res.redirect(back);
+});
+r.post('/ipos/:id/ratings/:rid/delete', (req, res) => {
+  run('DELETE FROM broker_ratings WHERE id = ? AND ipo_id = ?', [req.params.rid, req.params.id]);
+  flash(res, 'Rating removed');
+  res.redirect(`/admin/ipos/${parseInt(req.params.id) || ''}/ratings`);
 });
 r.post('/ipos/sync', async (req, res) => {
   const out = await syncIpos('manual');
@@ -163,6 +202,38 @@ r.post('/ipos/sync', async (req, res) => {
   flash(res, out.message, out.ok ? 'ok' : 'error');
   res.redirect('/admin/ipos');
 });
+
+// ---------- GMP alerts ----------
+r.get('/alerts', (req, res) => res.render('admin/alerts', {
+  title: 'GMP alerts',
+  subs: get('SELECT COUNT(*) c FROM push_subs').c,
+  list: all('SELECT * FROM alerts ORDER BY id DESC LIMIT 50'),
+}));
+r.post('/alerts', requireAdmin, (req, res) => {
+  const b = req.body;
+  const text = (k) => String(b[k] || '').trim();
+  for (const k of ['site_url', 'social_telegram']) {
+    if (text(k) && !/^https?:\/\/\S+$/i.test(text(k))) { flash(res, 'Links must start with https://', 'error'); return res.redirect('/admin/alerts'); }
+  }
+  const token = text('telegram_token');
+  if (token && !/^\d+:[A-Za-z0-9_-]+$/.test(token)) { flash(res, 'That does not look like a Telegram bot token', 'error'); return res.redirect('/admin/alerts'); }
+  const delay = parseInt(b.alert_delay_seconds);
+  const o = {
+    alerts_enabled: truthy(b.alerts_enabled) ? '1' : '0', push_enabled: truthy(b.push_enabled) ? '1' : '0',
+    telegram_enabled: truthy(b.telegram_enabled) ? '1' : '0',
+    alert_delay_seconds: String(Number.isNaN(delay) ? 60 : Math.min(3600, Math.max(0, delay))),
+    site_url: text('site_url').replace(/\/+$/, ''), telegram_chat: text('telegram_chat'), social_telegram: text('social_telegram'),
+  };
+  if (truthy(b.clear_token)) o.telegram_token = ''; else if (token) o.telegram_token = token;
+  saveSettings(o);
+  flash(res, 'Alert settings saved');
+  res.redirect('/admin/alerts');
+});
+r.post('/alerts/telegram-test', requireAdmin, async (req, res) => {
+  try { await telegram(`Test message from ${res.locals.s.site_name}: GMP alerts are connected.`); flash(res, 'Test sent. Check your Telegram channel.'); } catch (e) { flash(res, e.message, 'error'); }
+  res.redirect('/admin/alerts');
+});
+r.post('/alerts/:id/delete', (req, res) => { run('DELETE FROM alerts WHERE id = ?', [req.params.id]); flash(res, 'Alert removed'); res.redirect('/admin/alerts'); });
 
 // ---------- Stocks / watchlist ----------
 r.get('/stocks', (req, res) => {

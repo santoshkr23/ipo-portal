@@ -24,6 +24,8 @@ export const DEFAULTS = {
   public_api_enabled: '1',
   public_api_key: '',
   last_ipo_sync: '', last_quote_sync: '', starter_ipos: '',
+  alerts_enabled: '1', push_enabled: '1', telegram_enabled: '0', alert_delay_seconds: '60',
+  site_url: '', telegram_token: '', telegram_chat: '', vapid_public: '', vapid_private: '',
 };
 
 let cache = null;

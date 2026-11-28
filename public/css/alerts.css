@@ -1,0 +1,35 @@
+/* ===== GMP alert bell ===== */
+.bell { position: relative; flex: none; }
+.bell .theme-btn { margin-left: 0; display: grid; place-items: center; position: relative; }
+.bell-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.bell-panel { position: absolute; right: 0; top: 46px; width: 340px; z-index: 60; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); overflow: hidden; }
+.bell-badge[hidden], .bell-panel[hidden], .bell-foot [hidden] { display: none; }
+.bell-head { padding: 12px 14px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--line); }
+.bell-list { max-height: 340px; overflow-y: auto; }
+.bell-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--text); font-size: 13px; }
+.bell-item:hover { background: var(--head-bg); text-decoration: none; }
+.bell-item.new { box-shadow: inset 3px 0 0 var(--brand); }
+.bell-item b { color: var(--ink); }
+.bell-item small, .bell-empty { color: var(--muted); }
+.bell-empty { margin: 0; padding: 20px 14px; font-size: 13px; }
+.bell-foot { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; font-size: 12.5px; }
+.bell-foot button { border: 0; border-radius: 8px; padding: 9px 12px; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.bell-foot button:disabled { opacity: .6; }
+.bell-foot span { color: var(--muted); }
+.bell-foot span:empty { display: none; }
+
+/* ===== Broker ratings ===== */
+.rate-sum { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+.rate { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.rate.good { background: #dcfce7; color: #166534; }
+.rate.mid { background: #fef3c7; color: #92400e; }
+.rate.bad { background: #fee2e2; color: #b91c1c; }
+.rate-note { padding: 10px 14px; margin: 0; }
+
+@media (max-width: 700px) {
+  .bell { margin-left: auto; }
+  .bell ~ .theme-btn { margin-left: 0; }
+  .bell-panel { position: fixed; left: 12px; right: 12px; top: 96px; width: auto; }
+}
+
+[data-theme="dark"] .bell-foot a, [data-theme="dark"] #ratings td a { color: #4ade80; }

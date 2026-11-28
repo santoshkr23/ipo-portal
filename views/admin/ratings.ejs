@@ -1,0 +1,39 @@
+<%- include('partials/head') %>
+<div class="page-head-row">
+  <div>
+    <a class="back-link" href="/admin/ipos/<%= ipo.id %>/edit">← <%= ipo.name %></a>
+    <h1 class="page-h">Broker ratings</h1>
+  </div>
+  <a class="btn-text" href="/ipo/<%= ipo.slug %>#ratings" target="_blank">View on site ↗</a>
+</div>
+<p class="hint">Add only ratings a broker has published, with a link to the report or news article. The site shows them as the broker's view, not yours.</p>
+<div class="table-card">
+<table class="st">
+  <thead><tr><th>Broker</th><th>Rating</th><th>Source</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+  <% if (!list.length) { %><tr><td colspan="5"><div class="empty-state"><p>No broker ratings yet</p></div></td></tr><% } %>
+  <% list.forEach(x => { %>
+    <tr>
+      <td><b><%= x.broker %></b></td><td><%= x.rating %></td>
+      <td class="break"><a href="<%= x.source_url %>" target="_blank" rel="noopener"><%= x.source_url %></a></td>
+      <td class="nowrap"><%= fmtDate(x.published_on) %></td>
+      <td class="nowrap"><a class="btn-text" href="?edit=<%= x.id %>#ratingForm">Edit</a>
+        <form method="post" action="/admin/ipos/<%= ipo.id %>/ratings/<%= x.id %>/delete" style="display:inline" onsubmit="return confirm('Remove this rating?')"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn-text danger">Remove</button></form></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% const e = edit || {}; %>
+<form method="post" action="/admin/ipos/<%= ipo.id %>/ratings" class="card settings-card mt" id="ratingForm">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="rating_id" value="<%= e.id || '' %>">
+  <h3><%= e.id ? 'Edit rating' : 'Add a rating' %></h3>
+  <div class="fgrid">
+    <label class="field"><span>Broker *</span><input name="broker" required maxlength="80" value="<%= e.broker || '' %>"></label>
+    <label class="field"><span>Rating *</span><select name="rating"><% ratings.forEach(x => { %><option <%= e.rating === x ? 'selected' : '' %>><%= x %></option><% }) %></select></label>
+    <label class="field"><span>Source link *</span><input name="source_url" type="url" required maxlength="500" value="<%= e.source_url || '' %>" placeholder="https://"></label>
+    <label class="field"><span>Published on</span><input name="published_on" type="date" value="<%= e.published_on || '' %>"></label>
+  </div>
+  <div class="card-actions"><button class="btn-primary">Save rating</button><% if (e.id) { %><a class="btn-text" href="/admin/ipos/<%= ipo.id %>/ratings">Cancel</a><% } %></div>
+</form>
+<%- include('partials/foot') %>

@@ -9,7 +9,7 @@
     <h1 class="page-h"><%= ipo.id ? 'IPO details' : 'New IPO' %></h1>
   </div>
   <div class="head-actions">
-    <% if (ipo.id) { %><a class="btn-text" href="/ipo/<%= ipo.slug %>" target="_blank">View on site ↗</a><% } %>
+    <% if (ipo.id) { %><a class="btn-text" href="/admin/ipos/<%= ipo.id %>/ratings">Broker ratings</a><a class="btn-text" href="/ipo/<%= ipo.slug %>" target="_blank">View on site ↗</a><% } %>
     <button class="btn-primary">Save</button>
   </div>
 </div>

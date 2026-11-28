@@ -81,6 +81,22 @@
   </section>
   <% } %>
 
+  <% if (ratings.length) { const cls = { Avoid: 'bad', Neutral: 'mid' }; const tally = {}; ratings.forEach(x => { tally[x.rating] = (tally[x.rating] || 0) + 1; }); %>
+  <section class="box" id="ratings">
+    <div class="box-head"><h2>Broker ratings</h2></div>
+    <div class="rate-sum"><% Object.entries(tally).forEach(([k, n]) => { %><span class="rate <%= cls[k] || 'good' %>"><%= k %>: <%= n %></span><% }) %></div>
+    <table class="data">
+      <thead><tr><th>Broker</th><th>Rating</th><th>Date</th><th>Source</th></tr></thead>
+      <tbody>
+      <% ratings.forEach(x => { %>
+        <tr><td><%= x.broker %></td><td><span class="rate <%= cls[x.rating] || 'good' %>"><%= x.rating %></span></td><td><%= fmtDate(x.published_on) %></td><td><a href="<%= x.source_url %>" target="_blank" rel="noopener nofollow">View ↗</a></td></tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <p class="muted small rate-note">These are the named brokers' views, not a recommendation from <%= s.site_name %>. Read the full report and the RHP before you decide.</p>
+  </section>
+  <% } %>
+
   <% if (ipo.about) { %><section class="box prose"><div class="box-head"><h2>About the company</h2></div><%- ipo.about %></section><% } %>
   <% if (ipo.financials) { %><section class="box prose"><div class="box-head"><h2>Financials</h2></div><%- ipo.financials %></section><% } %>
   <% if (ipo.strengths || ipo.risks) { %>
