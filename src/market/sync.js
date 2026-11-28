@@ -1,6 +1,6 @@
 import { all, get, run, insert, update, log } from '../db.js';
 import { setting, saveSettings } from '../settings.js';
-import { uniqueSlug, todayIST, addDays, computeStatus, isMarketHours } from '../util.js';
+import { uniqueSlug, nameKey, todayIST, addDays, computeStatus, isMarketHours } from '../util.js';
 import * as nse from './nse.js';
 import * as yahoo from './yahoo.js';
 import { fetchSource } from './generic.js';
@@ -16,7 +16,7 @@ export const markDemand = () => { lastDemand = Date.now(); };
 function upsertIpo(item, source) {
   if (!item.name) return 'skip';
   const existing = (item.symbol && get('SELECT * FROM ipos WHERE symbol = ?', [item.symbol]))
-    || get('SELECT * FROM ipos WHERE lower(name) = lower(?)', [item.name]);
+    || all('SELECT * FROM ipos').find((i) => nameKey(i.name) === nameKey(item.name));
   const fields = {};
   for (const [k, v] of Object.entries(item)) if (!k.startsWith('_') && v !== null && v !== undefined && v !== '') fields[k] = v;
   if (fields.sub_total != null) fields.sub_updated = new Date().toISOString();
@@ -27,7 +27,11 @@ function upsertIpo(item, source) {
       return 'locked';
     }
     delete fields.name; // keep admin's display name
-    if (existing.exchange && fields.exchange && !existing.exchange.includes(fields.exchange)) fields.exchange = `${existing.exchange}, ${fields.exchange}`;
+    if (existing.exchange && fields.exchange) {
+      // Add a new exchange, but never drop one we already know about
+      if (existing.exchange.includes(fields.exchange)) delete fields.exchange;
+      else fields.exchange = `${existing.exchange}, ${fields.exchange}`;
+    }
     const merged = { ...existing, ...fields };
     fields.status = computeStatus(merged);
     fields.updated_at = new Date().toISOString();

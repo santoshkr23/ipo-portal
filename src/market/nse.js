@@ -62,7 +62,8 @@ export function mapNseIpo(r) {
     close_date: parseDate(r.issueEndDate || r.endDate),
     listing_date: parseDate(r.listingDate),
     price_min: pmin, price_max: pmax,
-    issue_size: r.issueSize ? String(r.issueSize) : null,
+    // NSE usually sends a share count here, not rupees, so only keep values given in crore
+    issue_size: /cr/i.test(r.issueSize || '') ? String(r.issueSize) : null,
     sub_total: num(r.noOfTime ?? r.subscription),
   };
 }

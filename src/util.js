@@ -2,6 +2,11 @@ export function slugify(s = '') {
   return String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90) || 'item';
 }
+/** Company name reduced to a comparable key, so "ABC (India) Ltd." matches "ABC India Limited IPO" */
+export function nameKey(s = '') {
+  return String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(limited|ltd|ipo)\b/g, ' ').replace(/\s+/g, '');
+}
 export function uniqueSlug(table, base, getFn, id = 0) {
   let slug = slugify(base); let n = 1; const root = slug;
   while (getFn(`SELECT id FROM ${table} WHERE slug = ? AND id != ?`, [slug, id])) slug = `${root}-${++n}`;

@@ -23,7 +23,7 @@ export const DEFAULTS = {
   past_ipo_days: '120',
   public_api_enabled: '1',
   public_api_key: '',
-  last_ipo_sync: '', last_quote_sync: '',
+  last_ipo_sync: '', last_quote_sync: '', starter_ipos: '',
 };
 
 let cache = null;

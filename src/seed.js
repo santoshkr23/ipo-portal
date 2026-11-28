@@ -1,4 +1,7 @@
-import { get, insert } from './db.js';
+import { all, get, insert, run } from './db.js';
+import { setting, saveSettings } from './settings.js';
+import { computeStatus, nameKey, uniqueSlug } from './util.js';
+import { STARTER_IPOS, STARTER_VERSION } from './starter-ipos.js';
 
 const PAGES = [
   ['About Us', 'about-us', '<p>We track every mainboard and SME IPO in India — dates, price bands, GMP, subscription and allotment — and publish live NSE/BSE market prices.</p>'],
@@ -10,10 +13,26 @@ const PAGES = [
 const WATCH = [
   ['RELIANCE', 'Reliance Industries'], ['TCS', 'Tata Consultancy Services'], ['HDFCBANK', 'HDFC Bank'],
   ['ICICIBANK', 'ICICI Bank'], ['INFY', 'Infosys'], ['SBIN', 'State Bank of India'], ['BHARTIARTL', 'Bharti Airtel'],
-  ['ITC', 'ITC'], ['LT', 'Larsen & Toubro'], ['HINDUNILVR', 'Hindustan Unilever'], ['TATAMOTORS', 'Tata Motors'], ['ZOMATO', 'Eternal (Zomato)'],
+  ['ITC', 'ITC'], ['LT', 'Larsen & Toubro'], ['HINDUNILVR', 'Hindustan Unilever'], ['TMPV', 'Tata Motors Passenger Vehicles'], ['ETERNAL', 'Eternal (Zomato)'],
 ];
 
+/** Adds the starter IPOs once. Never changes existing IPOs or brings back deleted ones. */
+function seedIpos() {
+  if (setting('starter_ipos') === STARTER_VERSION) return;
+  const have = new Set(all('SELECT name FROM ipos').map((i) => nameKey(i.name)));
+  for (const ipo of STARTER_IPOS) {
+    if (have.has(nameKey(ipo.name))) continue;
+    insert('ipos', { ...ipo, slug: uniqueSlug('ipos', `${ipo.name} ipo`, get), status: computeStatus(ipo), source: 'starter', published: 1 });
+  }
+  // These NSE symbols changed, so the old ones no longer return prices
+  for (const [from, to, name] of [['ZOMATO', 'ETERNAL', 'Eternal (Zomato)'], ['TATAMOTORS', 'TMPV', 'Tata Motors Passenger Vehicles']]) {
+    if (!get('SELECT id FROM watchlist WHERE symbol = ?', [to])) run('UPDATE watchlist SET symbol = ?, name = ? WHERE symbol = ?', [to, name, from]);
+  }
+  saveSettings({ starter_ipos: STARTER_VERSION });
+}
+
 export function seed() {
+  seedIpos();
   if (!get('SELECT id FROM pages LIMIT 1')) {
     PAGES.forEach(([title, slug, content], i) => insert('pages', { title, slug, content, menu_order: i, show_in_footer: 1 }));
   }

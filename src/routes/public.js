@@ -14,7 +14,8 @@ export function enrich(i) {
   i.est_gain = price && i.gmp != null ? (i.gmp / price) * 100 : null;
   i.listing_gain = price && i.listing_price ? ((i.listing_price - price) / price) * 100 : null;
   i.current_gain = price && i.current_price ? ((i.current_price - price) / price) * 100 : null;
-  i.min_invest = price && i.lot_size ? price * i.lot_size : null;
+  // SME issues need at least 2 lots per application
+  i.min_invest = price && i.lot_size ? price * i.lot_size * (i.category === 'sme' ? 2 : 1) : null;
   i.price_label = i.price_min && i.price_max && i.price_min !== i.price_max ? `₹${i.price_min} to ₹${i.price_max}` : price ? `₹${price}` : '—';
   return i;
 }
