@@ -1,0 +1,20 @@
+# Hostinger Docker Manager: Compose -> paste this file (or "Compose from URL" with the repo link).
+# The site is then at http://YOUR_VPS_IP:3017  -- admin at /admin
+services:
+  ipo-portal:
+    build: https://github.com/santoshkr23/ipo-portal.git#main
+    image: ipo-portal:latest
+    container_name: ipo-portal
+    restart: unless-stopped
+    ports:
+      - "3017:3000"
+    environment:
+      ADMIN_EMAIL: admin@example.com          # change: your admin login email
+      ADMIN_PASSWORD: ChangeThisPassword123   # change: no # character
+      COOKIE_SECURE: "0"                      # set to "1" once the site runs on https
+    volumes:
+      - ipo_data:/app/data
+      - ipo_uploads:/app/public/uploads
+volumes:
+  ipo_data:
+  ipo_uploads:
