@@ -24,7 +24,7 @@
       $$('[data-pane]', board).forEach((p) => (p.hidden = p.dataset.pane !== v));
       store.set('boardView', v);
     };
-    $$('[data-view]', board).forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+    $$('[data-view]', board).forEach((b) => b.addEventListener('click', () => { board.classList.add('switched'); setView(b.dataset.view); }));
     setView(store.get('boardView') || 'table');
   }
 

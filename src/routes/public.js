@@ -105,7 +105,7 @@ r.get('/ipo-allotment-status', (req, res) => {
 r.get('/manifest.webmanifest', (req, res) => {
   const { site_name: name, primary_color: color } = res.locals.s;
   res.type('application/manifest+json').send(JSON.stringify({
-    name, short_name: name, id: '/', start_url: '/', scope: '/', display: 'standalone', background_color: '#ffffff', theme_color: color,
+    name, short_name: name, id: '/', start_url: '/', scope: '/', display: 'standalone', background_color: '#faf5ea', theme_color: color,
     icons: [192, 512].map((n) => ({ src: `/icons/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })),
   }));
 });

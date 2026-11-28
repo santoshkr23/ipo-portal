@@ -1,0 +1,106 @@
+/* ===== Cream theme: shape, depth and motion. Loaded last. Colours are the tokens in site.css and board.css. ===== */
+:root {
+  --link: var(--brand);
+  --soft: 0 1px 2px rgba(74, 58, 36, .04), 0 8px 24px rgba(74, 58, 36, .06);
+  --lift: 0 2px 4px rgba(74, 58, 36, .05), 0 16px 36px rgba(74, 58, 36, .11);
+  --ease: cubic-bezier(.22, .8, .3, 1);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --link: color-mix(in srgb, var(--brand) 45%, #f3ead9);
+  --up: #7ccf9a;
+  --down: #f39a8c;
+  --soft: 0 8px 24px rgba(0, 0, 0, .22);
+  --lift: 0 16px 36px rgba(0, 0, 0, .36);
+}
+body { line-height: 1.6; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, .brand, .page-title, .b-name, .foot-brand { font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; letter-spacing: -.01em; }
+a { color: var(--link); }
+::selection { background: color-mix(in srgb, var(--brand) 22%, transparent); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.search:focus-within, .name-search:focus-within { border-color: var(--link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent); }
+.search input:focus-visible, .name-search input:focus-visible { outline: none; }
+
+/* Header and menu */
+.brand-mark { border-radius: 11px; }
+.search input { color: var(--text); }
+.menu-btn { border-radius: 12px; color: var(--text); }
+.site-nav { background: var(--card); border-top: 1px solid var(--line); }
+.nav-row { gap: 4px; padding-top: 7px; padding-bottom: 7px; }
+.nav-row a { color: var(--text); padding: 7px 14px; border-radius: 999px; }
+.nav-row a:hover { background: var(--head-bg); color: var(--ink); }
+.nav-row a.active { background: var(--brand); color: #fff; }
+.nav-row a:focus-visible { outline-offset: -2px; }
+
+/* Cards */
+.main { padding-top: 24px; }
+.side { top: 124px; }
+.box, .board, .gmp-stats, .stat, .idx, .card, .cal-day { border-radius: 18px; box-shadow: var(--soft); }
+.board { border-left: 1px solid var(--line); }
+.hero { border-radius: 22px; }
+.box-head { padding: 14px 18px; }
+.link-list a, .link-list > span { padding: 11px 18px; }
+.g-card, .promo, .ipo-logo { border-radius: 16px; }
+.card img, .prose img, .cover { border-radius: 14px; }
+.btn, .pager a { border-radius: 999px; }
+.btn { padding-left: 18px; padding-right: 18px; }
+.btn.ghost, .gmp-table th.sorted, .gmp-table .lohi { color: var(--link); }
+.seg, .chk, .name-search, select { border-radius: 12px; }
+select { color: var(--text); }
+.tag, .ev, .bd { border-radius: 999px; }
+.quick-links a, .chk, .theme-btn { box-shadow: none; }
+.bell-panel { border-radius: 18px; box-shadow: var(--lift); }
+.cal-day.today { box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 30%, transparent), var(--soft); }
+
+/* Tables */
+.board-bar { padding: 14px 16px; }
+.board-table thead th { background: var(--head-bg); color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+.board-table td { border-right: 0; padding: 16px; }
+.board-table tbody tr:last-child td, .data tbody tr:last-child td, .data tbody tr:last-child th { border-bottom: 0; }
+.data th, .data td { padding: 11px 14px; }
+.view-toggle button.on { color: var(--link); }
+
+/* Dark mode details */
+[data-theme="dark"] body.nav-open .search { background: var(--head-bg); }
+[data-theme="dark"] .pill, [data-theme="dark"] .pill.listed { background: #3a3228; color: #dccfbb; }
+[data-theme="dark"] .pill.open { background: #20402b; color: #a9e2bb; }
+[data-theme="dark"] .pill.upcoming { background: #26394a; color: #b5d5ee; }
+[data-theme="dark"] .pill.closed { background: #4a391a; color: #f0d493; }
+[data-theme="dark"] .tag.sme { background: #3b2f4f; color: #d9c8f5; }
+[data-theme="dark"] .stars-on { color: #e5b45c; }
+[data-theme="dark"] .stars-off { color: #5d5143; }
+[data-theme="dark"] .c-u :is(b, small) { color: #e5b45c; }
+[data-theme="dark"] .c-o :is(b, small) { color: #7ccf9a; }
+[data-theme="dark"] .c-ct :is(b, small) { color: #f39a8c; }
+[data-theme="dark"] .c-c :is(b, small) { color: #9cc4e8; }
+[data-theme="dark"] .btn-clear { color: #f39a8c; border-color: #8c5148; }
+
+@media (max-width: 760px) {
+  .board-table td, .board-table thead th { padding: 12px 10px; }
+}
+@media (max-width: 640px) {
+  .main { padding-top: 16px; }
+  .box, .board, .gmp-stats, .stat, .idx, .card, .cal-day { border-radius: 16px; }
+  .data th, .data td { padding: 10px; }
+  .nav-row a { border-radius: 12px; }
+  body.nav-open .search { top: 70px; }
+  body.nav-open .nav-row { padding-top: 60px; }
+}
+
+/* Motion: off for visitors who ask their device to reduce it */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+  html { scroll-behavior: smooth; }
+  a, button, .search, .name-search, .chk, .promo, .broker, .card, .idx, .g-card, .data tbody tr, .board-table tbody tr {
+    transition: background-color .22s var(--ease), border-color .22s var(--ease), color .22s var(--ease), box-shadow .28s var(--ease), transform .28s var(--ease), filter .22s var(--ease);
+  }
+  .card:hover, .idx:hover, .g-card:hover, .promo:hover { transform: translateY(-3px); }
+  .btn:active, .pills button:active, .theme-btn:active { transform: scale(.97); }
+  .bell-panel:not([hidden]) { animation: soft-in .24s var(--ease); }
+  .board.switched [data-pane]:not([hidden]) { animation: soft-fade .28s var(--ease); }
+}
+.card:hover, .idx:hover, .g-card:hover, .promo:hover { box-shadow: var(--lift); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.board-table tbody tr:hover { background: var(--head-bg); }
+@keyframes soft-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes soft-fade { from { opacity: 0; } }
