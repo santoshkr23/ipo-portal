@@ -143,6 +143,17 @@ select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border
 .prose img { border-radius: 6px; }
 .narrow { max-width: 860px; }
 
+.ipo-intro { font-size: 15px; line-height: 1.7; margin: 0 0 18px; }
+.data tbody th { font-weight: 500; text-align: left; color: var(--ink); }
+.data.kv2 td { width: 45%; color: var(--ink); font-weight: 600; }
+.tbl-note { margin: 0; padding: 8px 16px; }
+.tbl-note:last-child { padding-bottom: 14px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 0; }
+.faq summary { padding: 13px 18px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.faq details p { margin: 0; padding: 0 18px 14px; }
+.ipo-src { margin: 0 0 16px; overflow-wrap: anywhere; }
+
 /* Calendar */
 .cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .cal-day { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }

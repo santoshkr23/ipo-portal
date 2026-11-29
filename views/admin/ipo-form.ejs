@@ -79,7 +79,23 @@
       </div>
     </section>
 
-    <% [['about','About the company'],['financials','Financials (tip: paste a table)'],['strengths','Strengths'],['risks','Risks'],['review','Review / recommendation']].forEach(([k,l]) => { %>
+    <section class="card">
+      <h3>Tables on the IPO page</h3>
+      <p class="hint">Put each row on its own line and use <b>|</b> between columns. A line without <b>|</b> appears as a note below the table. Leave a box empty to hide its section. The lot size table, opening summary and FAQs are created automatically.</p>
+      <% [
+        ['reservation', 'Shares reserved for each investor group', 'Institutions (QIB) | 50%\nRetail | 35%'],
+        ['objects', 'How the IPO money will be used', 'Repaying loans | 45.00\nAmounts in ₹ crore.'],
+        ['fin_table', 'Company financials (first row is the heading)', 'Period | FY24 | FY25 | FY26\nTotal income | 91.26 | 106.30 | 132.22'],
+        ['kpis', 'Key ratios and valuation (first row is the heading)', 'Measure | FY26\nEPS | ₹9.77'],
+        ['promoters', 'Promoters and shareholding', 'Promoters | Names\nBefore the IPO | 80%'],
+        ['sources', 'Sources (name | link)', 'Company RHP | https://example.com/rhp'],
+      ].forEach(([k, l, ph]) => { %>
+      <label class="field"><span><%= l %></span><textarea name="<%= k %>" rows="<%= Math.min(12, Math.max(4, v(k).split('\n').length + 1)) %>" placeholder="<%= ph %>"><%= v(k) %></textarea></label>
+      <% }) %>
+      <label class="field"><span>Details checked on</span><input type="date" name="facts_checked" value="<%= v('facts_checked') %>"></label>
+    </section>
+
+    <% [['about','About the company'],['financials','More on the financials (optional)'],['strengths','Strengths'],['risks','Risks'],['review','Review / recommendation']].forEach(([k,l]) => { %>
     <section class="card">
       <h3><%= l %></h3>
       <textarea name="<%= k %>" class="rich" hidden><%= v(k) %></textarea>

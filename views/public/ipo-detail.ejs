@@ -32,6 +32,8 @@
   </div>
   <% } %>
 
+  <p class="ipo-intro"><%= intro %></p>
+
   <section class="box">
     <div class="box-head"><h2>IPO details</h2></div>
     <table class="data kv">
@@ -61,6 +63,18 @@
     <% if (ipo.allotment_url) { %><a class="btn" href="<%= ipo.allotment_url %>" target="_blank" rel="noopener">Check allotment status ↗</a><% } %>
   </section>
 
+  <% if (lots.length) { %>
+  <section class="box">
+    <div class="box-head"><h2>Lot size and application amount</h2></div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th scope="col">Application</th><th scope="col" class="r">Lots</th><th scope="col" class="r">Shares</th><th scope="col" class="r">Amount</th></tr></thead>
+      <tbody><% lots.forEach(x => { %><tr><th scope="row"><%= x.label %></th><td class="r"><%= fmtNum(x.lots) %></td><td class="r"><%= fmtNum(x.shares) %></td><td class="r">₹<%= fmtNum(x.amount, 0) %></td></tr><% }) %></tbody>
+    </table></div>
+    <p class="muted small tbl-note">Calculated at ₹<%= fmtNum(ipo.price_max || ipo.price_min) %> per share, the top price. Employee or shareholder quotas may have different limits.</p>
+  </section>
+  <% } %>
+  <%- include('partials/data-table', { heading: 'Shares reserved for each investor group', text: ipo.reservation }) %>
+
   <section class="box">
     <div class="box-head"><h2>Subscription status</h2><% if (ipo.sub_updated) { %><span class="muted">Updated <%= fmtDate(ipo.sub_updated.slice(0,10)) %></span><% } %></div>
     <table class="data">
@@ -77,6 +91,12 @@
   <section class="box">
     <div class="box-head"><h2>Grey market premium (GMP)</h2></div>
     <p>The latest GMP of <%= ipo.name %> IPO is <b>₹<%= fmtNum(ipo.gmp) %></b><% if (ipo.est_listing != null) { %>, which indicates an estimated listing price of <b>₹<%= fmtNum(ipo.est_listing) %></b> (<%= fmtNum(ipo.est_gain, 1) %>%)<% } %>.</p>
+    <% if (gmpHistory.length > 1) { %>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th scope="col">Updated</th><th scope="col" class="r">GMP</th></tr></thead>
+      <tbody><% gmpHistory.forEach(g => { %><tr><td><%= new Date(g.created_at.replace(' ', 'T') + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) %></td><td class="r"><%= g.gmp < 0 ? '-' : '' %>₹<%= fmtNum(Math.abs(g.gmp)) %></td></tr><% }) %></tbody>
+    </table></div>
+    <% } %>
     <p class="muted small"><%= s.disclaimer_text %></p>
   </section>
   <% } %>
@@ -98,7 +118,11 @@
   <% } %>
 
   <% if (ipo.about) { %><section class="box prose"><div class="box-head"><h2>About the company</h2></div><%- ipo.about %></section><% } %>
-  <% if (ipo.financials) { %><section class="box prose"><div class="box-head"><h2>Financials</h2></div><%- ipo.financials %></section><% } %>
+  <%- include('partials/data-table', { heading: 'How the IPO money will be used', text: ipo.objects }) %>
+  <%- include('partials/data-table', { heading: 'Company financials', text: ipo.fin_table, head: true }) %>
+  <% if (ipo.financials) { %><section class="box prose"><div class="box-head"><h2><%= ipo.fin_table ? 'More on the financials' : 'Financials' %></h2></div><%- ipo.financials %></section><% } %>
+  <%- include('partials/data-table', { heading: 'Key ratios and valuation', text: ipo.kpis, head: true }) %>
+  <%- include('partials/data-table', { heading: 'Promoters and shareholding', text: ipo.promoters }) %>
   <% if (ipo.strengths || ipo.risks) { %>
   <div class="two">
     <% if (ipo.strengths) { %><section class="box prose"><div class="box-head"><h2>Strengths</h2></div><%- ipo.strengths %></section><% } %>
@@ -107,6 +131,20 @@
   <% } %>
   <% if (ipo.review) { %>
   <section class="box prose"><div class="box-head"><h2>Our review</h2><% if (ipo.rating) { %><span class="stars"><%= '★'.repeat(ipo.rating) + '☆'.repeat(5 - ipo.rating) %></span><% } %></div><%- ipo.review %></section>
+  <% } %>
+
+  <% if (questions.length) { %>
+  <section class="box faq">
+    <div class="box-head"><h2>Frequently asked questions</h2></div>
+    <% questions.forEach(([q, a]) => { %><details><summary><%= q %></summary><p><%= a %></p></details><% }) %>
+  </section>
+  <% } %>
+
+  <% if (links.length || ipo.facts_checked) { %>
+  <p class="muted small ipo-src">
+    <% if (ipo.facts_checked) { %>Company details were compared with public sources on <%= fmtDate(ipo.facts_checked) %>, not with the RHP. Check the RHP before you invest.<% } %>
+    <% if (links.length) { %>Sources: <% links.forEach((l, n) => { %><%= n ? ', ' : '' %><a href="<%= l.url %>" target="_blank" rel="noopener nofollow"><%= l.name %></a><% }) %>.<% } %>
+  </p>
   <% } %>
 
   <% if (ipo.drhp_url || ipo.rhp_url || ipo.website) { %>

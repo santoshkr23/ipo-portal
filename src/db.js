@@ -160,6 +160,8 @@ const addCol = (table, col, def) => {
   if (!cols.includes(col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
 };
 addCol('ipos', 'sector', 'TEXT');
+// Table text and source links for the IPO page (see ipo-page.js), and the date the details were checked
+for (const c of ['reservation', 'objects', 'fin_table', 'kpis', 'promoters', 'sources', 'facts_checked']) addCol('ipos', c, 'TEXT');
 addCol('pages', 'kind', "TEXT DEFAULT 'page'"); // 'page' or 'guide'
 addCol('pages', 'lang', "TEXT DEFAULT 'en'");
 

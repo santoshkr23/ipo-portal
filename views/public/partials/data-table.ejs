@@ -1,0 +1,15 @@
+<%# One table built from the simple text typed in the admin panel. Needs: heading, text. Optional: head (first row is a heading), id %>
+<% const t = parseTable(text); if (t.rows.length || t.notes.length) { const withHead = typeof head !== 'undefined' && head && t.rows.length > 1; const bodyRows = withHead ? t.rows.slice(1) : t.rows; const cols = Math.max(0, ...t.rows.map(r => r.length)); %>
+<section class="box">
+  <div class="box-head"><h2><%= heading %></h2></div>
+  <% if (t.rows.length) { %>
+  <div class="table-wrap"><table class="data<%= withHead ? '' : ' kv2' %>">
+    <% if (withHead) { %><thead><tr><% for (let c = 0; c < cols; c++) { %><th scope="col" class="<%= c ? 'r' : '' %>"><%= t.rows[0][c] || '' %></th><% } %></tr></thead><% } %>
+    <tbody>
+    <% bodyRows.forEach(r => { %><tr><% for (let c = 0; c < cols; c++) { if (!c) { %><th scope="row"><%= r[0] %></th><% } else { %><td class="r"><%= r[c] || '' %></td><% } } %></tr><% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+  <% t.notes.forEach(n => { %><p class="<%= t.rows.length ? 'muted small ' : '' %>tbl-note"><%= n %></p><% }) %>
+</section>
+<% } %>

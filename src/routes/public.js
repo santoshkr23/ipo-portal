@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { all, get, run } from '../db.js';
 import { todayIST, addDays, num, fmtDate, stripHtml } from '../util.js';
 import { markDemand } from '../market/sync.js';
+import { parseTable, parseLinks, lotTable, summary, faqs } from '../ipo-page.js';
 import { REGISTRARS, REGISTRARS_CHECKED, findRegistrar, registrarForGuide } from '../registrars.js';
 
 const r = Router();
@@ -198,6 +199,8 @@ r.get('/ipo/:slug', (req, res, next) => {
     title: ipo.meta_title || `${ipo.name} IPO: Date, Price, GMP, Subscription & Review`,
     metaDescription: ipo.meta_description || `${ipo.name} IPO opens ${ipo.open_date || 'soon'} with price band ${ipo.price_label}. Check GMP, lot size, subscription status, allotment and listing date.`,
     ipo, related,
+    parseTable, links: parseLinks(ipo.sources), lots: lotTable(ipo), intro: summary(ipo), questions: faqs(ipo),
+    gmpHistory: all('SELECT gmp, created_at FROM gmp_history WHERE ipo_id = ? AND gmp IS NOT NULL ORDER BY id DESC LIMIT 15', [ipo.id]),
     ratings: all('SELECT * FROM broker_ratings WHERE ipo_id = ? ORDER BY published_on IS NULL, published_on DESC, id DESC', [ipo.id]),
   });
 });

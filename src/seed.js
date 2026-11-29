@@ -1,8 +1,9 @@
-import { all, get, insert, run } from './db.js';
+import { all, get, insert, run, update } from './db.js';
 import { setting, saveSettings } from './settings.js';
-import { computeStatus, nameKey, uniqueSlug } from './util.js';
+import { computeStatus, nameKey, stripHtml, uniqueSlug } from './util.js';
 import { GUIDES, GUIDES_VERSION } from './guides.js';
 import { STARTER_IPOS, STARTER_VERSION } from './starter-ipos.js';
+import { IPO_DETAILS, DETAILS_VERSION } from './ipo-details.js';
 
 const PAGES = [
   ['About Us', 'about-us', '<p>We track every mainboard and SME IPO in India — dates, price bands, GMP, subscription and allotment — and publish live NSE/BSE market prices.</p>'],
@@ -32,6 +33,30 @@ function seedIpos() {
   saveSettings({ starter_ipos: STARTER_VERSION });
 }
 
+/**
+ * Adds details to the starter IPOs once. Only fills empty fields, and only corrects a value if it is still
+ * the one this app added. Locked IPOs and text edited in the admin panel are left alone.
+ */
+function seedDetails() {
+  if (setting('starter_details') === DETAILS_VERSION) return;
+  const ipos = all('SELECT * FROM ipos');
+  for (const d of IPO_DETAILS) {
+    const ipo = ipos.find((i) => nameKey(i.name) === nameKey(d.name));
+    if (!ipo || ipo.locked) continue;
+    const o = {};
+    for (const [k, v] of Object.entries(d.fill)) {
+      if (ipo[k] === null || ipo[k] === '') o[k] = v;
+    }
+    if (d.oldAbout && stripHtml(ipo.about || '') === d.oldAbout) o.about = d.fill.about;
+    for (const [k, [from, to]] of Object.entries(d.replace || {})) {
+      if (ipo.source === 'starter' && ipo[k] === from) o[k] = to;
+    }
+    if (!Object.keys(o).some((k) => k !== 'facts_checked')) continue;
+    update('ipos', ipo.id, { ...o, status: computeStatus({ ...ipo, ...o }), updated_at: new Date().toISOString() });
+  }
+  saveSettings({ starter_details: DETAILS_VERSION });
+}
+
 /** Adds the starter guides once. Never changes existing pages or brings back deleted ones. */
 function seedGuides() {
   if (setting('starter_guides') === GUIDES_VERSION) return;
@@ -47,6 +72,7 @@ function seedGuides() {
 
 export function seed() {
   seedIpos();
+  seedDetails();
   if (!get('SELECT id FROM pages LIMIT 1')) {
     PAGES.forEach(([title, slug, content], i) => insert('pages', { title, slug, content, menu_order: i, show_in_footer: 1 }));
   }

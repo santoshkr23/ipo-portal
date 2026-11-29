@@ -97,8 +97,8 @@ r.get('/ipos', (req, res) => {
   res.render('admin/ipos', { title: 'IPO listings', list, tab, q, type, sort: req.query.sort || 'open', dir, tabCounts });
 });
 
-const IPO_TEXT = ['name', 'symbol', 'sector', 'exchange', 'category', 'status_mode', 'status', 'issue_size', 'fresh_issue', 'ofs', 'issue_type', 'registrar', 'allotment_url', 'lead_managers', 'market_maker', 'logo_url', 'drhp_url', 'rhp_url', 'website', 'about', 'strengths', 'risks', 'financials', 'review', 'meta_title', 'meta_description'];
-const IPO_DATES = ['open_date', 'close_date', 'allotment_date', 'refund_date', 'demat_date', 'listing_date'];
+const IPO_TEXT = ['name', 'symbol', 'sector', 'exchange', 'category', 'status_mode', 'status', 'issue_size', 'fresh_issue', 'ofs', 'issue_type', 'registrar', 'allotment_url', 'lead_managers', 'market_maker', 'logo_url', 'drhp_url', 'rhp_url', 'website', 'about', 'strengths', 'risks', 'financials', 'review', 'reservation', 'objects', 'fin_table', 'kpis', 'promoters', 'sources', 'meta_title', 'meta_description'];
+const IPO_DATES = ['open_date', 'close_date', 'allotment_date', 'refund_date', 'demat_date', 'listing_date', 'facts_checked'];
 const IPO_NUMS = ['price_min', 'price_max', 'lot_size', 'face_value', 'gmp', 'listing_price', 'current_price', 'sub_qib', 'sub_nii', 'sub_rii', 'sub_emp', 'sub_total', 'rating'];
 function ipoFromBody(b, existing = {}) {
   const o = {};
