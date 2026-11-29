@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<div class="layout">
+  <div class="content">
+    <div class="crumbs"><a href="/">Home</a> › IPO listing today</div>
+    <h1 class="page-title">IPO Listing Today (<%= fmtDate(today) %>)</h1>
+    <p class="lead">
+      <% if (todayRows.length) { %><%= todayRows.length === 1 ? '1 IPO is' : todayRows.length + ' IPOs are' %> scheduled to list today.
+      <% } else { %>We don't have any IPOs scheduled to list today.<% if (next.length) { %> The next one we have is <a href="/ipo/<%= next[0].slug %>"><%= next[0].name %></a>, on <%= fmtDate(next[0].listing_date) %>.<% } } %>
+      Dates can change, so check with NSE or BSE.
+    </p>
+    <% if (todayRows.length) { %>
+    <section class="box"><div class="box-head"><h2>Listing today</h2></div><%- include('partials/ipo-table', { rows: todayRows, mode: 'listed' }) %></section>
+    <% } %>
+    <section class="box">
+      <div class="box-head"><h2>Upcoming listings</h2><a href="/ipo-calendar">Calendar →</a></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Company</th><th>Expected listing</th><th class="r">Price band</th><th>Exchange</th></tr></thead>
+        <tbody>
+        <% if (!next.length) { %><tr><td colspan="4" class="empty">We don't have any upcoming listing dates yet.</td></tr><% } %>
+        <% next.forEach(i => { %>
+          <tr><td class="co"><a href="/ipo/<%= i.slug %>"><%= i.name %></a><% if (i.category === 'sme') { %> <span class="tag sme">SME</span><% } %></td>
+          <td><%= fmtDate(i.listing_date) %></td><td class="r nowrap"><%= i.price_label %></td><td><%= i.exchange || '—' %></td></tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="box"><div class="box-head"><h2>Recent IPO listings</h2><a href="/ipo?status=listed">View all →</a></div><%- include('partials/ipo-table', { rows: recent, mode: 'listed' }) %></section>
+    <section class="box prose">
+      <h2>How is the listing gain worked out?</h2>
+      <p>Listing gain = (listing price − issue price) ÷ issue price × 100. For example, if the issue price is ₹100 and the share lists at ₹110, the gain is 10%. This doesn't include fees or tax.</p>
+      <p>We use the top of the price band as the issue price. Check the final issue price in the prospectus, because some investors may get a discount. A dash means we haven't added the price yet.</p>
+      <h2>What time do IPO shares list?</h2>
+      <p>On listing day, trading usually starts around 10:00 AM after a special pre-open session. Check the NSE or BSE notice for the exact time.</p>
+    </section>
+  </div>
+  <%- include('partials/sidebar', { indices, stocks: [] }) %>
+</div>
+<%- include('partials/footer') %>

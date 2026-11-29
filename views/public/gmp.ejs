@@ -2,8 +2,9 @@
 <% const fires = (n) => '🔥'.repeat(Math.max(1, Math.round(n || 1)));
    const cr = (v) => '₹' + fmtNum(Math.round(v), 0) + ' Cr';
    const short = (d) => d ? fmtDate(d, false).replace(' ', '-') : ''; %>
-<div class="crumbs"><a href="/">Home</a> › <b>Live IPO GMP</b></div>
-<h1 class="page-title big">Live IPO GMP</h1>
+<div class="crumbs"><a href="/">Home</a> › <% if (sme) { %><a href="/ipo-gmp">IPO GMP</a> › <% } %><b><%= sme ? 'SME IPO GMP' : 'Live IPO GMP' %></b></div>
+<h1 class="page-title big"><%= sme ? 'SME IPO GMP Today' : 'Live IPO GMP' %></h1>
+<% if (sme) { %><p class="lead">See GMP for SME IPOs, with the time of the last update. “₹--” means we don't have a figure yet, not that GMP is zero.</p><% } %>
 
 <div class="gmp-stats">
   <div><b><%= stats.total.n %></b> <small>(<%= cr(stats.total.cr) %>)</small><span>Total IPOs</span></div>
@@ -16,8 +17,10 @@
 <section class="box gmp-report" id="gmpReport">
   <div class="gmp-filters">
     <label class="chk"><input type="checkbox" data-f="active"> Only active GMP</label>
+    <% if (!sme) { %>
     <label class="chk"><input type="checkbox" data-f="mainboard"> Mainboard</label>
     <label class="chk"><input type="checkbox" data-f="sme"> SME</label>
+    <% } %>
     <label class="chk"><input type="checkbox" data-f="open"> Open <i class="lt o">O</i></label>
     <label class="chk"><input type="checkbox" data-f="closed"> Close <i class="lt c">C</i></label>
     <label class="chk"><input type="checkbox" data-f="ct"> Closing today <i class="lt ct">CT</i></label>
@@ -29,7 +32,7 @@
     <label class="name-search">⌕ <input type="search" placeholder="Name" data-q></label>
     <button class="btn ghost sm" type="button" onclick="location.reload()">⟳ Refresh</button>
   </div>
-  <div class="box-head"><h2>Current IPO GMP</h2><span class="muted"><span data-count><%= list.length %></span> records</span></div>
+  <div class="box-head"><h2><%= sme ? 'Current SME IPO GMP' : 'Current IPO GMP' %></h2><span class="muted"><span data-count><%= list.length %></span> records</span></div>
   <div class="table-wrap">
   <table class="data gmp-table" data-sortable>
     <thead><tr>
@@ -46,7 +49,7 @@
         <td class="co"><a href="/ipo/<%= i.slug %>"><%= i.name %></a> <i class="lt ipo"><%= i.category === 'sme' ? 'SME' : 'IPO' %></i><i class="lt <%= lt %>"><%= lt.toUpperCase() %></i></td>
         <td class="r nowrap">
           <b class="<%= i.gmp > 0 ? 'up' : i.gmp < 0 ? 'down' : '' %>"><%= i.gmp != null ? '₹' + fmtNum(i.gmp) : '₹--' %></b> (<%= i.est_gain != null ? fmtNum(i.est_gain) : '-' %>%)
-          <div class="lohi"><%= i.gmp_lo ?? 0 %>↓ / <%= i.gmp_hi ?? 0 %>↑</div>
+          <div class="lohi"><%= i.gmp_lo ?? '-' %>↓ / <%= i.gmp_hi ?? '-' %>↑</div>
         </td>
         <td class="fires"><%= fires(i.rating) %></td>
         <td class="r"><%= i.sub_total != null ? fmtNum(i.sub_total) + 'x' : '-' %></td>
@@ -61,6 +64,13 @@
     </tbody>
   </table>
   </div>
+</section>
+<section class="box prose">
+  <h2>How to read <%= sme ? 'SME IPO ' : '' %>GMP</h2>
+  <p>GMP is the unofficial premium for one share. If the issue price is ₹100 and GMP is ₹10, the grey market suggests a price of ₹110. The actual listing price can be very different.</p>
+  <% if (sme) { %><p>SME shares may have few buyers and sellers, so GMP may be less reliable. Individual investors usually need to apply for at least two lots.</p>
+  <p>Read <a href="/sme-ipo-meaning">what an SME IPO is</a> or see <a href="/sme-ipo">all SME IPOs</a>.</p>
+  <% } else { %><p>See <a href="/sme-ipo-gmp">SME IPO GMP</a> or read about <a href="/kostak-rate-meaning">Kostak rates and GMP</a>.</p><% } %>
 </section>
 <p class="muted small"><%= s.disclaimer_text %></p>
 <%- include('partials/footer') %>

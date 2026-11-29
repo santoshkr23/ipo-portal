@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › <a href="/guides">IPO guides</a> › <%= page.title %></div>
+<div class="layout">
+  <article class="content" lang="<%= page.lang || 'en' %>">
+    <h1 class="page-title"><%= page.title %></h1>
+    <p class="muted small" lang="en">Updated <time datetime="<%= page.updated_at.slice(0, 10) %>"><%= fmtDate(page.updated_at.slice(0, 10)) %></time></p>
+    <% if (registrar) { %><p lang="en"><a class="btn" href="<%= registrar.url %>" target="_blank" rel="noopener">Open the official <%= registrar.short %> page ↗</a></p><% } %>
+    <div class="box prose"><%- page.content %></div>
+    <% if (registrar) { %>
+    <section class="box" lang="en">
+      <div class="box-head"><h2>Recent IPOs handled by <%= registrar.short %></h2></div>
+      <% if (registrarIpos.length) { %>
+        <%- include('partials/ipo-table', { rows: registrarIpos, mode: 'active' }) %>
+      <% } else { %>
+        <p class="empty">We don't have any recent IPOs listed for this registrar yet.</p>
+      <% } %>
+    </section>
+    <% } %>
+    <div class="box note" lang="en"><strong>Please note:</strong> This page is for general information only and isn't investment advice. Check the prospectus and official website before you act.</div>
+  </article>
+  <aside class="side" lang="en">
+    <div class="box">
+      <div class="box-head"><h2>IPO tools</h2></div>
+      <div class="link-list">
+        <a href="/ipo-allotment-status">Allotment status</a>
+        <a href="/ipo-registrars">IPO registrars</a>
+        <a href="/ipo-gmp">IPO GMP</a>
+        <a href="/sme-ipo-gmp">SME IPO GMP</a>
+        <a href="/ipo-calendar">IPO calendar</a>
+      </div>
+    </div>
+    <% if (guides.length) { %>
+    <div class="box">
+      <div class="box-head"><h2>More guides</h2><a href="/guides">All →</a></div>
+      <div class="link-list"><% guides.forEach(g => { %><a href="/<%= g.slug %>" lang="<%= g.lang || 'en' %>"><%= g.title %></a><% }) %></div>
+    </div>
+    <% } %>
+  </aside>
+</div>
+<%- include('partials/footer') %>

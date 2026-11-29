@@ -12,7 +12,7 @@
   <% list.forEach(p => { %>
     <tr>
       <td class="item"><div class="item-text">
-        <a class="item-title" href="/admin/pages/<%= p.id %>/edit"><%= p.title %></a>
+        <a class="item-title" href="/admin/pages/<%= p.id %>/edit"><%= p.title %></a><% if (p.kind === 'guide') { %> <span class="chip">Guide</span><% } %>
         <div class="item-sub">/<%= p.slug %></div>
         <div class="row-actions"><a href="/admin/pages/<%= p.id %>/edit">Edit</a><a href="/<%= p.slug %>" target="_blank">View</a></div>
       </div></td>

@@ -160,6 +160,8 @@ const addCol = (table, col, def) => {
   if (!cols.includes(col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
 };
 addCol('ipos', 'sector', 'TEXT');
+addCol('pages', 'kind', "TEXT DEFAULT 'page'"); // 'page' or 'guide'
+addCol('pages', 'lang', "TEXT DEFAULT 'en'");
 
 function norm(v) {
   if (v === undefined) return null;

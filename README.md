@@ -15,6 +15,8 @@ An IPO information website (mainboard + SME IPOs, live GMP, subscription, allotm
 | `/ipo/:slug` | IPO detail: price, lot, dates, timeline, subscription, GMP, financials, review |
 | `/ipo-subscription`, `/ipo-calendar`, `/ipo-allotment-status` | Reports |
 | `/stocks`, `/stocks/:symbol` | Live indices + watchlist with charts |
+| `/sme-ipo`, `/sme-ipo-gmp`, `/upcoming-ipo`, `/ipo-listing-today` | SME, upcoming and listing-day pages that update from your IPO data |
+| `/guides`, `/ipo-registrars`, `/ipo-alerts` | IPO guides (edit most of them in Admin → Pages), official registrar links and how to get alerts |
 | `/blog`, `/blog/:slug`, `/:page-slug` | Blog and CMS pages |
 | `/sitemap.xml`, `/robots.txt` | SEO |
 | `/api/v1/ipos`, `/api/v1/quotes`, `/api/v1/posts` | Public JSON API (toggle + key in admin) |

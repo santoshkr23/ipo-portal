@@ -34,6 +34,9 @@ app.use((req, res, next) => {
   const s = settings();
   res.locals.s = s;
   res.locals.path = req.path;
+  // Main address of the site, used for canonical links and the sitemap
+  res.locals.base = s.site_url || `${req.protocol}://${req.get('host')}`;
+  res.locals.canonical = req.path;
   res.locals.fmtDate = fmtDate;
   res.locals.fmtNum = fmtNum;
   res.locals.stripHtml = stripHtml;
@@ -51,7 +54,7 @@ app.use('/api', apiRoutes);
 app.use('/admin', adminRoutes);
 app.use('/', publicRoutes);
 
-app.use((req, res) => res.status(404).render('public/404', { title: 'Page not found' }));
+app.use((req, res) => res.status(404).render('public/404', { title: 'Page not found', noindex: true }));
 app.use((err, req, res, _next) => {
   console.error(err);
   res.status(500).send('Something went wrong. Check the server logs.');

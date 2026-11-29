@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › <a href="/guides">IPO guides</a> › IPO alerts</div>
+<h1 class="page-title">How to Get IPO GMP Alerts</h1>
+<p class="lead">See new GMP updates in the bell at the top of this site. We share an alert when we change an IPO's GMP, not for every IPO event.</p>
+<%# Opens after this click finishes, because clicking outside the bell closes it %>
+<p><button class="btn" type="button" onclick="setTimeout(() => { scrollTo(0, 0); document.getElementById('bellBtn').click(); })">Open GMP alerts</button></p>
+<section class="box prose narrow">
+  <h2>On this website</h2>
+  <ol><li>Select the bell at the top of any page.</li><li>The red number shows how many updates you haven't seen.</li><li>Select an update to open its IPO page.</li></ol>
+  <% if (s.push_enabled === '1') { %>
+  <h2>Browser notifications</h2>
+  <ol><li>Open the bell and select <strong>Get GMP notifications</strong>.</li><li>When your browser asks, select <strong>Allow</strong>.</li><li>To stop, open the bell and select <strong>Turn off notifications</strong>.</li></ol>
+  <p>This only works on a secure (HTTPS) website in a supported browser. On iPhone, add this site to your Home Screen first, then open it from there. If notifications aren't available, the bell tells you why.</p>
+  <% } %>
+  <% if (s.social_telegram) { %>
+  <h2>Telegram</h2>
+  <p><a href="<%= s.social_telegram %>" target="_blank" rel="noopener">Join our Telegram channel ↗</a><%= s.telegram_enabled === '1' ? ' to get GMP updates there.' : ' for updates.' %></p>
+  <% } %>
+  <h2>When are alerts sent?</h2>
+  <p>We send alerts for upcoming, open and closed IPOs that haven't listed yet. There's a short delay so we can fix mistakes. If we haven't changed an IPO's GMP, you won't get an alert.</p>
+  <h2>Should I apply based on GMP?</h2>
+  <p>No. GMP is unofficial and can change quickly. It doesn't predict the listing price and isn't investment advice. Read the prospectus and the risks first.</p>
+  <p>See <a href="/ipo-gmp">IPO GMP</a> or <a href="/sme-ipo-gmp">SME IPO GMP</a>.</p>
+</section>
+<%- include('partials/footer') %>

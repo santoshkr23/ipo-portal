@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › <a href="/guides">IPO guides</a> › IPO registrars</div>
+<h1 class="page-title">IPO Registrars in India: Official Websites</h1>
+<p class="lead">To check your allotment, find the registrar named in your IPO's prospectus, then use its official link below.</p>
+<section class="box">
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Registrar</th><th>Search with</th><th>Official website</th><th>Guide</th></tr></thead>
+    <tbody>
+    <% registrars.forEach(x => { %>
+      <tr id="<%= x.key %>">
+        <td class="co"><b><%= x.name %></b><% if (x.note) { %><div class="sub"><%= x.note %></div><% } %></td>
+        <td><%= x.fields.join(', ') %></td>
+        <td><a class="btn sm" href="<%= x.url %>" target="_blank" rel="noopener"><%= x.checker === false ? 'Visit website' : 'Check allotment' %> ↗</a></td>
+        <td><% if (guideSlugs.has(x.guide)) { %><a href="/<%= x.guide %>">Steps →</a><% } else { %>—<% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="muted small">We checked these links and the search options shown on <%= fmtDate(checked) %>. This isn't a full list of registrars. “Visit website” means we didn't find a clear public IPO allotment checker.</p>
+
+<section class="box">
+  <div class="box-head"><h2>Recent IPOs and their registrars</h2></div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>IPO</th><th>Registrar</th><th>Allotment date</th></tr></thead>
+    <tbody>
+    <% if (!rows.length) { %><tr><td colspan="3" class="empty">Registrar details will appear here when we add them. For now, check the prospectus.</td></tr><% } %>
+    <% rows.forEach(i => { %>
+      <tr><td class="co"><a href="/ipo/<%= i.slug %>"><%= i.name %></a></td><td><%= i.registrar %></td><td><%= fmtDate(i.allotment_date) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="box prose">
+  <h2>How do I find my IPO's registrar?</h2>
+  <ul>
+    <li>Look for “Registrar to the Issue” or “Registrar to the Offer” in the prospectus.</li>
+    <li>Check the IPO's page on this site. If we don't have the registrar yet, use the prospectus.</li>
+  </ul>
+  <h2>What does a registrar do?</h2>
+  <p>A registrar handles IPO applications, allotments and refund records. It can't tell you whether to apply.</p>
+  <h2>Stay safe</h2>
+  <p>An allotment check never needs your UPI PIN, bank password or OTP. Check the web address before you enter your PAN.</p>
+  <p>See also: <a href="/ipo-allotment-status">recent IPO allotment dates</a>.</p>
+</section>
+<%- include('partials/footer') %>

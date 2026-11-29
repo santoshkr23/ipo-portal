@@ -1,6 +1,7 @@
 import { all, get, insert, run } from './db.js';
 import { setting, saveSettings } from './settings.js';
 import { computeStatus, nameKey, uniqueSlug } from './util.js';
+import { GUIDES, GUIDES_VERSION } from './guides.js';
 import { STARTER_IPOS, STARTER_VERSION } from './starter-ipos.js';
 
 const PAGES = [
@@ -31,11 +32,25 @@ function seedIpos() {
   saveSettings({ starter_ipos: STARTER_VERSION });
 }
 
+/** Adds the starter guides once. Never changes existing pages or brings back deleted ones. */
+function seedGuides() {
+  if (setting('starter_guides') === GUIDES_VERSION) return;
+  const now = new Date().toISOString();
+  for (const g of GUIDES) {
+    if (get('SELECT id FROM pages WHERE slug = ?', [g.slug])) continue;
+    // The visual editor turns line breaks between blocks into empty paragraphs
+    const content = g.content.split('>\n<').join('><').trim();
+    insert('pages', { status: 'published', lang: 'en', ...g, content, kind: 'guide', show_in_menu: 0, show_in_footer: 0, menu_order: 100, created_at: now, updated_at: now });
+  }
+  saveSettings({ starter_guides: GUIDES_VERSION });
+}
+
 export function seed() {
   seedIpos();
   if (!get('SELECT id FROM pages LIMIT 1')) {
     PAGES.forEach(([title, slug, content], i) => insert('pages', { title, slug, content, menu_order: i, show_in_footer: 1 }));
   }
+  seedGuides(); // after the basic pages, which are only added to an empty table
   if (!get('SELECT id FROM watchlist LIMIT 1')) {
     WATCH.forEach(([symbol, name], i) => insert('watchlist', { symbol, name, sort: i }));
   }

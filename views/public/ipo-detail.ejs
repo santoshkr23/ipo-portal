@@ -46,7 +46,7 @@
       <tr><th>Issue type</th><td><%= ipo.issue_type || '—' %></td></tr>
       <tr><th>Listing at</th><td><%= ipo.exchange || '—' %></td></tr>
       <% if (ipo.lead_managers) { %><tr><th>Lead managers</th><td><%= ipo.lead_managers %></td></tr><% } %>
-      <% if (ipo.registrar) { %><tr><th>Registrar</th><td><%= ipo.registrar %></td></tr><% } %>
+      <% if (ipo.registrar) { const reg = findRegistrar(ipo.registrar); %><tr><th>Registrar</th><td><% if (reg) { %><a href="/ipo-registrars#<%= reg.key %>"><%= ipo.registrar %></a><% } else { %><%= ipo.registrar %><% } %></td></tr><% } %>
       <% if (ipo.market_maker) { %><tr><th>Market maker</th><td><%= ipo.market_maker %></td></tr><% } %>
     </table>
   </section>

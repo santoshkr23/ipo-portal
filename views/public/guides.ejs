@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<div class="crumbs"><a href="/">Home</a> › IPO guides</div>
+<h1 class="page-title">IPO guides</h1>
+<p class="lead">Simple guides to IPO allotment, SME IPOs, offer documents and common terms.</p>
+<div class="cards">
+  <a class="card" href="/ipo-registrars"><h3>IPO registrars in India: official websites</h3><p>Find the right registrar and the official page to check your allotment.</p></a>
+  <% if (s.alerts_enabled === '1') { %><a class="card" href="/ipo-alerts"><h3>How to get IPO GMP alerts</h3><p>See how to get updates when we change an IPO's GMP.</p></a><% } %>
+  <% guides.forEach(g => { %>
+  <a class="card" href="/<%= g.slug %>" lang="<%= g.lang || 'en' %>"><h3><%= g.title %></h3><p><%= g.meta_description || stripHtml(g.content).slice(0, 150) %></p></a>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

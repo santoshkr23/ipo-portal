@@ -330,7 +330,7 @@ r.get('/pages/:id/edit', (req, res) => {
   const page = get('SELECT * FROM pages WHERE id = ?', [req.params.id]);
   page ? res.render('admin/page-form', { title: 'Edit page', page }) : res.redirect('/admin/pages');
 });
-const RESERVED = ['ipo', 'ipo-gmp', 'ipo-subscription', 'ipo-calendar', 'ipo-allotment-status', 'stocks', 'blog', 'search', 'admin', 'api', 'sitemap-xml', 'robots-txt', 'css', 'js', 'uploads'];
+const RESERVED = ['ipo', 'ipo-gmp', 'ipo-subscription', 'ipo-calendar', 'ipo-allotment-status', 'ipo-registrars', 'ipo-listing-today', 'ipo-alerts', 'sme-ipo', 'sme-ipo-gmp', 'upcoming-ipo', 'guides', 'stocks', 'blog', 'search', 'admin', 'api', 'sitemap-xml', 'robots-txt', 'css', 'js', 'uploads'];
 r.post('/pages/save', (req, res) => {
   const id = parseInt(req.body.id) || 0; const b = req.body;
   if (!String(b.title || '').trim()) { flash(res, 'Title is required', 'error'); return res.redirect('back'); }
